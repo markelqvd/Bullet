@@ -22,7 +22,6 @@ void APersonajeShooter::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// Forzar que se vea en tercera persona al iniciar la partida para corregir bug de camara en primera persona al iniciar la partida
 	DetenerApuntado();
 }
 
@@ -37,12 +36,10 @@ void APersonajeShooter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 
 void APersonajeShooter::IniciarApuntado()
 {
-	// Si ya gasto su unica bala, no vuelve a entrar en modo francotirador
 	if (bBalaDisparada) return;
 
 	bApuntando = true;
 
-	// Apagar camara de 3a persona de los companeros y encender 1a persona
 	TArray<UCameraComponent*> Camaras;
 	GetComponents<UCameraComponent>(Camaras);
 	for (UCameraComponent* Cam : Camaras)
@@ -73,7 +70,6 @@ void APersonajeShooter::IniciarApuntado()
 
 void APersonajeShooter::DetenerApuntado()
 {
-	// Si ya disparo la bala, mantener la camara siguiendo la bala
 	if (bBalaDisparada) return;
 
 	bApuntando = false;
@@ -108,7 +104,6 @@ void APersonajeShooter::DetenerApuntado()
 
 void APersonajeShooter::Disparar()
 {
-	// Solo dispara si esta apuntando en modo francotirador y aun tiene su unica bala
 	if (!bApuntando || bBalaDisparada) return;
 
 	APlayerController* PC = Cast<APlayerController>(GetController());
@@ -117,7 +112,6 @@ void APersonajeShooter::Disparar()
 	bBalaDisparada = true;
 	bApuntando = false;
 
-	// Quitar la mirilla de francotirador y volver a hacer visible el personaje
 	AMiHUD* HUD = Cast<AMiHUD>(PC->GetHUD());
 	if (HUD) HUD->bEstaApuntando = false;
 
@@ -149,7 +143,7 @@ void APersonajeShooter::Disparar()
 	AProyectil* Bala = GetWorld()->SpawnActor<AProyectil>(AProyectil::StaticClass(), OrigenBala, RotacionBala, SpawnParams);
 	if (Bala)
 	{
-		// La camara pasa a seguir inmediatamente a la bala
+		PC->SetControlRotation(RotacionBala);
 		PC->SetViewTarget(Bala);
 	}
 }

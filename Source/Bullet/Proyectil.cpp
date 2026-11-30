@@ -4,11 +4,12 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/ProjectileMovementComponent.h"
+#include "GameFramework/PlayerController.h"
 #include "UObject/ConstructorHelpers.h"
 
 AProyectil::AProyectil()
 {
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;
 
 	Colision = CreateDefaultSubobject<USphereComponent>(TEXT("Colision"));
 	Colision->InitSphereRadius(8.0f);
@@ -70,6 +71,17 @@ void AProyectil::BeginPlay()
 	MovimientoProyectil->InitialSpeed = VelocidadBala;
 	MovimientoProyectil->MaxSpeed = VelocidadBala;
 	MovimientoProyectil->Velocity = GetActorForwardVector() * VelocidadBala;
+}
+
+void AProyectil::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	if (PC && BrazoCamara)
+	{
+		BrazoCamara->SetWorldRotation(PC->GetControlRotation());
+	}
 }
 
 void AProyectil::AlImpactar(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)

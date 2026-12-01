@@ -10,7 +10,9 @@ class BULLET_API AMiHUD : public AHUD
 	GENERATED_BODY()
 
 public:
-	virtual void DrawHUD() override;
-
 	bool bEstaApuntando = false;
+	bool bModoRedireccion = false;
+	float TiempoRestanteNorm = 1.0f;
+
+	virtual void DrawHUD() override;
 };

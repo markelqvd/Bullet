@@ -1,69 +1,88 @@
 #include "MiHUD.h"
 #include "Engine/Canvas.h"
-#include "CanvasItem.h"
-#include "CanvasTypes.h"
-#include "Engine/Texture2D.h"
 
 void AMiHUD::DrawHUD()
 {
 	Super::DrawHUD();
 
-	if (!bEstaApuntando || !Canvas)
+	if (!Canvas) return;
+
+	float W = Canvas->ClipX;
+	float H = Canvas->ClipY;
+	FVector2D Centro(W * 0.5f, H * 0.5f);
+
+	if (bEstaApuntando)
 	{
-		return;
+		float Radio = 170.0f;
+
+		DrawRect(FLinearColor::Black, 0.0f, 0.0f, W, Centro.Y - Radio);
+		DrawRect(FLinearColor::Black, 0.0f, Centro.Y + Radio, W, H - (Centro.Y + Radio));
+		DrawRect(FLinearColor::Black, 0.0f, Centro.Y - Radio, Centro.X - Radio, Radio * 2.0f);
+		DrawRect(FLinearColor::Black, Centro.X + Radio, Centro.Y - Radio, W - (Centro.X + Radio), Radio * 2.0f);
+
+		int32 Segmentos = 360;
+		float PasoAngulo = 6.2831853f / Segmentos;
+		float RadioEsquina = Radio * 1.45f;
+
+		for (int32 i = 0; i < Segmentos; ++i)
+		{
+			float Angulo = i * PasoAngulo;
+			float CosA = FMath::Cos(Angulo);
+			float SinA = FMath::Sin(Angulo);
+
+			FVector2D Inicio(Centro.X + CosA * Radio, Centro.Y + SinA * Radio);
+			FVector2D Fin(Centro.X + CosA * RadioEsquina, Centro.Y + SinA * RadioEsquina);
+
+			DrawLine(Inicio.X, Inicio.Y, Fin.X, Fin.Y, FLinearColor::Black, 10.0f);
+		}
+
+		for (int32 i = 0; i < Segmentos; ++i)
+		{
+			float Angulo1 = i * PasoAngulo;
+			float Angulo2 = (i + 1) * PasoAngulo;
+
+			FVector2D P1(Centro.X + FMath::Cos(Angulo1) * Radio, Centro.Y + FMath::Sin(Angulo1) * Radio);
+			FVector2D P2(Centro.X + FMath::Cos(Angulo2) * Radio, Centro.Y + FMath::Sin(Angulo2) * Radio);
+
+			DrawLine(P1.X, P1.Y, P2.X, P2.Y, FLinearColor::Black, 4.0f);
+		}
+
+		DrawLine(Centro.X - 20.0f, Centro.Y, Centro.X + 20.0f, Centro.Y, FLinearColor::Red, 2.0f);
+		DrawLine(Centro.X, Centro.Y - 20.0f, Centro.X, Centro.Y + 20.0f, FLinearColor::Red, 2.0f);
 	}
-
-	const float W = Canvas->ClipX;
-	const float H = Canvas->ClipY;
-	const FVector2D Centro(W * 0.5f, H * 0.5f);
-	const float Radio = 170.0f;
-
-	DrawRect(FLinearColor::Black, 0.0f, 0.0f, W, Centro.Y - Radio);
-	DrawRect(FLinearColor::Black, 0.0f, Centro.Y + Radio, W, H - (Centro.Y + Radio));
-	DrawRect(FLinearColor::Black, 0.0f, Centro.Y - Radio, Centro.X - Radio, Radio * 2.0f);
-	DrawRect(FLinearColor::Black, Centro.X + Radio, Centro.Y - Radio, W - (Centro.X + Radio), Radio * 2.0f);
-
-	constexpr int32 Segmentos = 64;
-	const float RadioExterior = Radio * 1.45f;
-	const float Paso = 2.0f * PI / Segmentos;
-
-	TArray<FCanvasUVTri> Triangulos;
-	Triangulos.Reserve(Segmentos * 2);
-
-	for (int32 i = 0; i < Segmentos; ++i)
+	else if (bModoRedireccion)
 	{
-		const FVector2D Dir1(FMath::Cos(i * Paso), FMath::Sin(i * Paso));
-		const FVector2D Dir2(FMath::Cos((i + 1) * Paso), FMath::Sin((i + 1) * Paso));
+		float RadioCirculo = 55.0f;
+		int32 SegmentosTotales = 120;
+		int32 SegmentosActivos = FMath::Clamp(FMath::RoundToInt(SegmentosTotales * TiempoRestanteNorm), 0, SegmentosTotales);
+		float PasoAngulo = 6.2831853f / SegmentosTotales;
+		float DesfaseInicio = -1.5707963f;
 
-		const FVector2D Int1 = Centro + Dir1 * Radio;
-		const FVector2D Int2 = Centro + Dir2 * Radio;
-		const FVector2D Ext1 = Centro + Dir1 * RadioExterior;
-		const FVector2D Ext2 = Centro + Dir2 * RadioExterior;
+		for (int32 i = 0; i < SegmentosTotales; ++i)
+		{
+			float A1 = DesfaseInicio + i * PasoAngulo;
+			float A2 = DesfaseInicio + (i + 1) * PasoAngulo;
 
-		FCanvasUVTri T1;
-		T1.V0_Pos = Int1; T1.V1_Pos = Ext1; T1.V2_Pos = Ext2;
-		T1.V0_Color = T1.V1_Color = T1.V2_Color = FLinearColor::Black;
-		Triangulos.Add(T1);
+			FVector2D P1(Centro.X + FMath::Cos(A1) * RadioCirculo, Centro.Y + FMath::Sin(A1) * RadioCirculo);
+			FVector2D P2(Centro.X + FMath::Cos(A2) * RadioCirculo, Centro.Y + FMath::Sin(A2) * RadioCirculo);
 
-		FCanvasUVTri T2;
-		T2.V0_Pos = Int1; T2.V1_Pos = Ext2; T2.V2_Pos = Int2;
-		T2.V0_Color = T2.V1_Color = T2.V2_Color = FLinearColor::Black;
-		Triangulos.Add(T2);
+			DrawLine(P1.X, P1.Y, P2.X, P2.Y, FLinearColor(0.0f, 0.0f, 0.0f, 0.35f), 4.0f);
+		}
+
+		for (int32 i = 0; i < SegmentosActivos; ++i)
+		{
+			float A1 = DesfaseInicio + i * PasoAngulo;
+			float A2 = DesfaseInicio + (i + 1) * PasoAngulo;
+
+			FVector2D P1(Centro.X + FMath::Cos(A1) * RadioCirculo, Centro.Y + FMath::Sin(A1) * RadioCirculo);
+			FVector2D P2(Centro.X + FMath::Cos(A2) * RadioCirculo, Centro.Y + FMath::Sin(A2) * RadioCirculo);
+
+			DrawLine(P1.X, P1.Y, P2.X, P2.Y, FLinearColor(1.0f, 0.2f, 0.1f, 1.0f), 4.0f);
+		}
+
+		DrawLine(Centro.X - 14.0f, Centro.Y, Centro.X - 4.0f, Centro.Y, FLinearColor::White, 2.0f);
+		DrawLine(Centro.X + 4.0f, Centro.Y, Centro.X + 14.0f, Centro.Y, FLinearColor::White, 2.0f);
+		DrawLine(Centro.X, Centro.Y - 14.0f, Centro.X, Centro.Y - 4.0f, FLinearColor::White, 2.0f);
+		DrawLine(Centro.X, Centro.Y + 4.0f, Centro.X, Centro.Y + 14.0f, FLinearColor::White, 2.0f);
 	}
-
-	if (Canvas->DefaultTexture && Canvas->DefaultTexture->GetResource())
-	{
-		FCanvasTriangleItem Anillo(Triangulos, Canvas->DefaultTexture->GetResource());
-		Canvas->DrawItem(Anillo);
-	}
-
-	for (int32 i = 0; i < Segmentos; ++i)
-	{
-		const FVector2D P1 = Centro + FVector2D(FMath::Cos(i * Paso), FMath::Sin(i * Paso)) * Radio;
-		const FVector2D P2 = Centro + FVector2D(FMath::Cos((i + 1) * Paso), FMath::Sin((i + 1) * Paso)) * Radio;
-		DrawLine(P1.X, P1.Y, P2.X, P2.Y, FLinearColor::Black, 4.0f);
-	}
-
-	DrawLine(Centro.X - 20.0f, Centro.Y, Centro.X + 20.0f, Centro.Y, FLinearColor::Red, 2.0f);
-	DrawLine(Centro.X, Centro.Y - 20.0f, Centro.X, Centro.Y + 20.0f, FLinearColor::Red, 2.0f);
 }

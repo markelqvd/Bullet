@@ -1,11 +1,15 @@
 #include "Proyectil.h"
+#include "MiHUD.h"
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/ProjectileMovementComponent.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/Pawn.h"
+#include "Kismet/GameplayStatics.h"
 #include "UObject/ConstructorHelpers.h"
+#include "Misc/App.h"
 
 AProyectil::AProyectil()
 {
@@ -78,16 +82,123 @@ void AProyectil::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 
 	APlayerController* PC = GetWorld()->GetFirstPlayerController();
-	if (PC && BrazoCamara)
+	if (!PC) return;
+
+	if (BrazoCamara)
 	{
 		BrazoCamara->SetWorldRotation(PC->GetControlRotation());
+	}
+
+	if (bEnModoRedireccion)
+	{
+		float DeltaReal = FApp::GetDeltaTime();
+		TiempoRestante -= DeltaReal;
+
+		AMiHUD* HUD = Cast<AMiHUD>(PC->GetHUD());
+		if (HUD)
+		{
+			HUD->TiempoRestanteNorm = FMath::Clamp(TiempoRestante / DuracionApuntado, 0.0f, 1.0f);
+		}
+
+		if (PC->WasInputKeyJustPressed(EKeys::LeftMouseButton) || TiempoRestante <= 0.0f)
+		{
+			ConfirmarRedireccion();
+		}
 	}
 }
 
 void AProyectil::AlImpactar(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
-	if (OtherActor && OtherActor != this && OtherActor != GetOwner())
+	if (!OtherActor || OtherActor == this || OtherActor == GetOwner() || bEnModoRedireccion) return;
+
+	if (EnemigosImpactados.Contains(OtherActor)) return;
+
+	bool bEsEnemigo = OtherActor->IsA(APawn::StaticClass()) ||
+		OtherActor->GetClass()->GetName().Contains(TEXT("Enemigo")) ||
+		OtherActor->ActorHasTag(TEXT("Enemigo"));
+
+	if (bEsEnemigo)
+	{
+		IniciarModoRedireccion(OtherActor);
+	}
+	else
 	{
 		MovimientoProyectil->StopMovementImmediately();
 	}
+}
+
+void AProyectil::IniciarModoRedireccion(AActor* Enemigo)
+{
+	bEnModoRedireccion = true;
+	TiempoRestante = DuracionApuntado;
+
+	if (Enemigo)
+	{
+		Enemigo->Destroy();
+	}
+
+	MovimientoProyectil->StopMovementImmediately();
+
+	CuerpoBala->SetVisibility(false);
+	PuntaBala->SetVisibility(false);
+
+	BrazoCamara->TargetArmLength = 0.0f;
+	BrazoCamara->SocketOffset = FVector::ZeroVector;
+
+	UGameplayStatics::SetGlobalTimeDilation(GetWorld(), 0.0001f);
+
+	APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	if (PC)
+	{
+		PC->SetControlRotation(GetActorRotation());
+		AMiHUD* HUD = Cast<AMiHUD>(PC->GetHUD());
+		if (HUD)
+		{
+			HUD->bModoRedireccion = true;
+			HUD->TiempoRestanteNorm = 1.0f;
+		}
+	}
+}
+
+void AProyectil::ConfirmarRedireccion()
+{
+	bEnModoRedireccion = false;
+
+	UGameplayStatics::SetGlobalTimeDilation(GetWorld(), 1.0f);
+
+	APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	if (PC)
+	{
+		AMiHUD* HUD = Cast<AMiHUD>(PC->GetHUD());
+		if (HUD)
+		{
+			HUD->bModoRedireccion = false;
+		}
+
+		FVector InicioRayo = CamaraBala->GetComponentLocation();
+		FVector DireccionRayo = PC->GetControlRotation().Vector();
+		FVector FinRayo = InicioRayo + (DireccionRayo * 10000.0f);
+
+		FHitResult Impacto;
+		FCollisionQueryParams Params;
+		Params.AddIgnoredActor(this);
+		if (GetOwner()) Params.AddIgnoredActor(GetOwner());
+
+		bool bHit = GetWorld()->LineTraceSingleByChannel(Impacto, InicioRayo, FinRayo, ECC_Visibility, Params);
+		FVector PuntoObjetivo = bHit ? Impacto.ImpactPoint : FinRayo;
+
+		FRotator NuevaRotacion = (PuntoObjetivo - GetActorLocation()).Rotation();
+		SetActorRotation(NuevaRotacion);
+
+		PC->SetControlRotation(NuevaRotacion);
+
+		MovimientoProyectil->SetUpdatedComponent(Colision);
+		MovimientoProyectil->Velocity = NuevaRotacion.Vector() * VelocidadBala;
+	}
+
+	CuerpoBala->SetVisibility(true);
+	PuntaBala->SetVisibility(true);
+
+	BrazoCamara->TargetArmLength = 130.0f;
+	BrazoCamara->SocketOffset = FVector(0.0f, 0.0f, 22.0f);
 }

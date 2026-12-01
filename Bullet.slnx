@@ -10,30 +10,14 @@
     <Platform Name="Win64-arm64ec" />
   </Configurations>
   <Folder Name="/Engine/">
-<<<<<<< Updated upstream
-<<<<<<< HEAD
-    <Project Path="Intermediate/ProjectFiles/UE5.vcxproj" Id="84cf86e2-2e5d-3ed5-97a8-d684553f94e4">
-=======
-    <Project Path="Intermediate/ProjectFiles/UE5.vcxproj" Id="b176f761-90d7-33c7-bc28-5f26900f7d06">
->>>>>>> 36fcf2cb8dd4b93183924593198729fbf455be83
-=======
     <Project Path="Intermediate/ProjectFiles/UE5.vcxproj" Id="4f96297b-396f-394f-95ff-573de5b00755">
->>>>>>> Stashed changes
       <BuildType Project="BuiltWithUnrealBuildTool" />
       <Platform Project="Win64" />
       <Build Project="false" />
     </Project>
   </Folder>
   <Folder Name="/Games/">
-<<<<<<< Updated upstream
-<<<<<<< HEAD
-    <Project Path="Intermediate/ProjectFiles/Bullet.vcxproj" Id="fac06b29-c13d-3ca7-b260-564934f44b98">
-=======
-    <Project Path="Intermediate/ProjectFiles/Bullet.vcxproj" Id="03712658-c8bd-3f44-a703-9fe206985e36">
->>>>>>> 36fcf2cb8dd4b93183924593198729fbf455be83
-=======
     <Project Path="Intermediate/ProjectFiles/Bullet.vcxproj" Id="2b75dcd2-bfbc-3dfa-a8b0-59a8cc9f7c01">
->>>>>>> Stashed changes
       <BuildType Solution="DebugGame Editor|Win64" Project="DebugGame_Editor" />
       <BuildType Solution="DebugGame Editor|Win64-arm64" Project="Win64_arm64_DebugGame_Editor" />
       <BuildType Solution="DebugGame Editor|Win64-arm64ec" Project="Win64_arm64ec_DebugGame_Editor" />
@@ -50,104 +34,14 @@
     </Project>
   </Folder>
   <Folder Name="/Programs/">
-<<<<<<< Updated upstream
-<<<<<<< HEAD
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/AutomationTool.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/UnrealBuildTool/UnrealBuildTool.csproj">
-=======
     <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/AutomationTool.csproj">
       <BuildType Project="Development" />
     </Project>
     <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/UnrealBuildTool/UnrealBuildTool.csproj">
->>>>>>> 36fcf2cb8dd4b93183924593198729fbf455be83
-=======
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/AutomationTool.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/UnrealBuildTool/UnrealBuildTool.csproj">
->>>>>>> Stashed changes
       <BuildType Project="Development" />
     </Project>
   </Folder>
   <Folder Name="/Programs/Automation/">
-<<<<<<< Updated upstream
-<<<<<<< HEAD
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Platforms/VisionOS/Source/Programs/AutomationTool/VisionOS.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Android/Android.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Apple/Apple.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/AutomationUtils/AutomationUtils.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/BuildGraph/BuildGraph.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/CookedEditor/CookedEditor.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/CrowdinLocalization/CrowdinLocalization.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Gauntlet/Gauntlet.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Insights/Insights.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/IOS/IOS.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Linux/Linux.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/LiveLinkHub/LiveLinkHub.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Localization/Localization.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/LowLevelTests/LowLevelTests.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Mac/Mac.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Microsoft/Microsoft.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Mutable/Mutable.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/OneSkyLocalization/OneSkyLocalization.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Scripts/AutomationScripts.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/SmartlingLocalization/SmartlingLocalization.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/SteamDeck/SteamDeck.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Turnkey/Turnkey.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/TVOS/TVOS.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Win/Win.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/XLocLocalization/XLocLocalization.Automation.csproj">
-=======
     <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Platforms/VisionOS/Source/Programs/AutomationTool/VisionOS.Automation.csproj">
       <BuildType Project="Development" />
     </Project>
@@ -221,165 +115,10 @@
       <BuildType Project="Development" />
     </Project>
     <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/XLocLocalization/XLocLocalization.Automation.csproj">
->>>>>>> 36fcf2cb8dd4b93183924593198729fbf455be83
-=======
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Platforms/VisionOS/Source/Programs/AutomationTool/VisionOS.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Android/Android.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Apple/Apple.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/AutomationUtils/AutomationUtils.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/BuildGraph/BuildGraph.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/CookedEditor/CookedEditor.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/CrowdinLocalization/CrowdinLocalization.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Gauntlet/Gauntlet.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Insights/Insights.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/IOS/IOS.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Linux/Linux.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/LiveLinkHub/LiveLinkHub.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Localization/Localization.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/LowLevelTests/LowLevelTests.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Mac/Mac.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Microsoft/Microsoft.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Mutable/Mutable.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/OneSkyLocalization/OneSkyLocalization.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Scripts/AutomationScripts.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/SmartlingLocalization/SmartlingLocalization.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/SteamDeck/SteamDeck.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Turnkey/Turnkey.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/TVOS/TVOS.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/Win/Win.Automation.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/AutomationTool/XLocLocalization/XLocLocalization.Automation.csproj">
->>>>>>> Stashed changes
       <BuildType Project="Development" />
     </Project>
   </Folder>
   <Folder Name="/Programs/Shared/">
-<<<<<<< Updated upstream
-<<<<<<< HEAD
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Analytics.Generators/EpicGames.Analytics.Generators.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Analytics.PerformanceTrends/EpicGames.Analytics.PerformanceTrends.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Analytics.Telemetry/EpicGames.Analytics.Telemetry.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.AspNet/EpicGames.AspNet.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Benchmarks/EpicGames.Benchmarks.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Build/EpicGames.Build.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.BuildGraph/EpicGames.BuildGraph.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Core/EpicGames.Core.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Horde/EpicGames.Horde.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.IoHash/EpicGames.IoHash.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.LogMatchers/EpicGames.LogMatchers.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.MongoDB/EpicGames.MongoDB.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.MsBuild/EpicGames.MsBuild.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.OIDC/EpicGames.OIDC.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Oodle/EpicGames.Oodle.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Perforce.Fixture/EpicGames.Perforce.Fixture.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Perforce.Managed/EpicGames.Perforce.Managed.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Perforce/EpicGames.Perforce.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.ProjectStore/EpicGames.ProjectStore.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Redis/EpicGames.Redis.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.ScriptBuild/EpicGames.ScriptBuild.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Serialization/EpicGames.Serialization.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Slack/EpicGames.Slack.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Tracing/EpicGames.Tracing.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.UBA/EpicGames.UBA.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.UHT/EpicGames.UHT.csproj">
-=======
     <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Analytics.Generators/EpicGames.Analytics.Generators.csproj">
       <BuildType Project="Development" />
     </Project>
@@ -456,120 +195,19 @@
       <BuildType Project="Development" />
     </Project>
     <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.UHT/EpicGames.UHT.csproj">
->>>>>>> 36fcf2cb8dd4b93183924593198729fbf455be83
-=======
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Analytics.Generators/EpicGames.Analytics.Generators.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Analytics.PerformanceTrends/EpicGames.Analytics.PerformanceTrends.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Analytics.Telemetry/EpicGames.Analytics.Telemetry.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.AspNet/EpicGames.AspNet.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Benchmarks/EpicGames.Benchmarks.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Build/EpicGames.Build.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.BuildGraph/EpicGames.BuildGraph.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Core/EpicGames.Core.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Horde/EpicGames.Horde.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.IoHash/EpicGames.IoHash.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.LogMatchers/EpicGames.LogMatchers.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.MongoDB/EpicGames.MongoDB.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.MsBuild/EpicGames.MsBuild.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.OIDC/EpicGames.OIDC.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Oodle/EpicGames.Oodle.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Perforce.Fixture/EpicGames.Perforce.Fixture.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Perforce.Managed/EpicGames.Perforce.Managed.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Perforce/EpicGames.Perforce.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.ProjectStore/EpicGames.ProjectStore.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Redis/EpicGames.Redis.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.ScriptBuild/EpicGames.ScriptBuild.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Serialization/EpicGames.Serialization.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Slack/EpicGames.Slack.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.Tracing/EpicGames.Tracing.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.UBA/EpicGames.UBA.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Source/Programs/Shared/EpicGames.UHT/EpicGames.UHT.csproj">
->>>>>>> Stashed changes
       <BuildType Project="Development" />
     </Project>
   </Folder>
   <Folder Name="/Programs/UnrealBuildTool.Plugins/">
-<<<<<<< Updated upstream
-<<<<<<< HEAD
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Plugins/ScriptPlugin/Source/ScriptGeneratorUbtPlugin/ScriptGeneratorUbtPlugin.ubtplugin.csproj">
-=======
     <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Plugins/ScriptPlugin/Source/ScriptGeneratorUbtPlugin/ScriptGeneratorUbtPlugin.ubtplugin.csproj">
->>>>>>> 36fcf2cb8dd4b93183924593198729fbf455be83
-=======
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Plugins/ScriptPlugin/Source/ScriptGeneratorUbtPlugin/ScriptGeneratorUbtPlugin.ubtplugin.csproj">
->>>>>>> Stashed changes
       <BuildType Project="Development" />
     </Project>
   </Folder>
   <Folder Name="/Rules/">
-<<<<<<< Updated upstream
-<<<<<<< HEAD
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Intermediate/Build/BuildRulesProjects/UE5ProgramRules/UE5ProgramRules.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Intermediate/Build/BuildRulesProjects/UE5Rules/UE5Rules.csproj">
-=======
     <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Intermediate/Build/BuildRulesProjects/UE5ProgramRules/UE5ProgramRules.csproj">
       <BuildType Project="Development" />
     </Project>
     <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Intermediate/Build/BuildRulesProjects/UE5Rules/UE5Rules.csproj">
->>>>>>> 36fcf2cb8dd4b93183924593198729fbf455be83
-=======
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Intermediate/Build/BuildRulesProjects/UE5ProgramRules/UE5ProgramRules.csproj">
-      <BuildType Project="Development" />
-    </Project>
-    <Project Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Intermediate/Build/BuildRulesProjects/UE5Rules/UE5Rules.csproj">
->>>>>>> Stashed changes
       <BuildType Project="Development" />
     </Project>
     <Project Path="Intermediate/Build/BuildRulesProjects/BulletModuleRules/BulletModuleRules.csproj">
@@ -577,21 +215,9 @@
     </Project>
   </Folder>
   <Folder Name="/Visualizers/">
-<<<<<<< Updated upstream
-<<<<<<< HEAD
-    <File Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Extras/VisualStudioDebugging/Unreal.natjmc" />
-    <File Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Extras/VisualStudioDebugging/Unreal.natstepfilter" />
-    <File Path="../../../../../Program Files/Epic Games/UE_5.8/Engine/Extras/VisualStudioDebugging/Unreal.natvis" />
-=======
     <File Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Extras/VisualStudioDebugging/Unreal.natjmc" />
     <File Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Extras/VisualStudioDebugging/Unreal.natstepfilter" />
     <File Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Extras/VisualStudioDebugging/Unreal.natvis" />
->>>>>>> 36fcf2cb8dd4b93183924593198729fbf455be83
-=======
-    <File Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Extras/VisualStudioDebugging/Unreal.natjmc" />
-    <File Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Extras/VisualStudioDebugging/Unreal.natstepfilter" />
-    <File Path="../../../../Program Files/Epic Games/UE_5.8/Engine/Extras/VisualStudioDebugging/Unreal.natvis" />
->>>>>>> Stashed changes
   </Folder>
   <Properties Name="ddbf523f-7eb6-4887-bd51-85a714ff87eb">
     <Property Name="AvailablePlatforms" Value="Win64" />

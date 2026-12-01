@@ -71,6 +71,30 @@ protected:
 
 	float TiempoSinVerlo = 0.0f;
 	FVector UltimaPosicionConocida = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, Category = "Movimiento", meta = (ClampMin = "0"))
+	float VelocidadPatrulla = 200.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Movimiento", meta = (ClampMin = "0"))
+	float VelocidadSospecha = 150.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Movimiento", meta = (ClampMin = "0"))
+	float VelocidadPersecucion = 500.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Movimiento", meta = (ClampMin = "0"))
+	float VelocidadGiro = 5.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Persecucion", meta = (ClampMin = "0"))
+	float RadioAlcanzarJugador = 100.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Persecucion", meta = (ClampMin = "0"))
+	float DistanciaMaximaPersecucion = 3000.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Persecucion", meta = (ClampMin = "0"))
+	float DescansoTrasRendirse = 4.0f;
+
+	FVector PosicionInicial = FVector::ZeroVector;
+	bool bInvestigando = false;
+	float TiempoDescanso = 0.0f;
 
 	UPROPERTY(EditAnywhere, Category = "Combate")
 	float VidaMaxima = 100.0f;
@@ -96,6 +120,9 @@ protected:
 	void CambiarEstado(EEstadoEnemigo Nuevo);
 	void ActualizarSospecha(float DeltaTime);
 	void ActualizarEstado(float DeltaTime);
+	void PerseguirJugador();
+	void InvestigarUltimaPosicion();
+	void GirarHacia(const FVector& Punto, float DeltaTime);
 
 	void ObtenerVision(FVector& Origen, FVector& Direccion) const;
 

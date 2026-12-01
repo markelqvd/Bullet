@@ -3,41 +3,118 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Blueprint/UserWidget.h"
 #include "MenuPrincipal.generated.h"
 
-class SWidget;
-class SWidgetSwitcher;
-class SVerticalBox;
+class UButton;
+class USlider;
+class UTextBlock;
+class UWidgetSwitcher;
 
-UCLASS()
-class BULLET_API AMenuPrincipal : public AActor
+// WIDGET DEL MENU
+
+UCLASS(Blueprintable)
+class BULLET_API UMenuPrincipalWidget : public UUserWidget
 {
     GENERATED_BODY()
 
 public:
-    AMenuPrincipal();
+    void Configurar(const FString& Carpeta, int32 Maximo);
 
 protected:
-    virtual void BeginPlay() override;
+    virtual void NativeOnInitialized() override;
 
-    virtual void EndPlay(
-        const EEndPlayReason::Type EndPlayReason
-    ) override;
+    // PANTALLAS
+
+    UPROPERTY(meta = (BindWidget))
+    TObjectPtr<UWidgetSwitcher> Pantallas;
+
+    UPROPERTY(meta = (BindWidget))
+    TObjectPtr<UWidget> PaginaPrincipal;
+
+    UPROPERTY(meta = (BindWidget))
+    TObjectPtr<UWidget> PaginaAjustes;
+
+    UPROPERTY(meta = (BindWidget))
+    TObjectPtr<UWidget> PaginaNiveles;
+
+    // MENU PRINCIPAL
+
+    UPROPERTY(meta = (BindWidget))
+    TObjectPtr<UButton> BTN_Jugar;
+
+    UPROPERTY(meta = (BindWidget))
+    TObjectPtr<UButton> BTN_Ajustes;
+
+    UPROPERTY(meta = (BindWidget))
+    TObjectPtr<UButton> BTN_Salir;
+
+    // AJUSTES
+
+    UPROPERTY(meta = (BindWidget))
+    TObjectPtr<USlider> SLD_Volumen;
+
+    UPROPERTY(meta = (BindWidget))
+    TObjectPtr<UTextBlock> TXT_Volumen;
+
+    UPROPERTY(meta = (BindWidget))
+    TObjectPtr<UTextBlock> TXT_Resolucion;
+
+    UPROPERTY(meta = (BindWidget))
+    TObjectPtr<UTextBlock> TXT_PantallaCompleta;
+
+    UPROPERTY(meta = (BindWidget))
+    TObjectPtr<UButton> BTN_Resolucion;
+
+    UPROPERTY(meta = (BindWidget))
+    TObjectPtr<UButton> BTN_PantallaCompleta;
+
+    UPROPERTY(meta = (BindWidget))
+    TObjectPtr<UButton> BTN_Aplicar;
+
+    UPROPERTY(meta = (BindWidget))
+    TObjectPtr<UButton> BTN_VolverAjustes;
+
+    // SELECTOR DE NIVELES
+
+    UPROPERTY(meta = (BindWidget))
+    TObjectPtr<UButton> BTN_VolverNiveles;
+
+    UPROPERTY(meta = (BindWidgetOptional))
+    TObjectPtr<UButton> BTN_Nivel1;
+
+    UPROPERTY(meta = (BindWidgetOptional))
+    TObjectPtr<UButton> BTN_Nivel2;
+
+    UPROPERTY(meta = (BindWidgetOptional))
+    TObjectPtr<UButton> BTN_Nivel3;
+
+    UPROPERTY(meta = (BindWidgetOptional))
+    TObjectPtr<UButton> BTN_Nivel4;
+
+    UPROPERTY(meta = (BindWidgetOptional))
+    TObjectPtr<UButton> BTN_Nivel5;
+
+    UPROPERTY(meta = (BindWidgetOptional))
+    TObjectPtr<UButton> BTN_Nivel6;
+
+    UPROPERTY(meta = (BindWidgetOptional))
+    TObjectPtr<UButton> BTN_Nivel7;
+
+    UPROPERTY(meta = (BindWidgetOptional))
+    TObjectPtr<UButton> BTN_Nivel8;
+
+    UPROPERTY(meta = (BindWidgetOptional))
+    TObjectPtr<UButton> BTN_Nivel9;
+
+    UPROPERTY(meta = (BindWidgetOptional))
+    TObjectPtr<UButton> BTN_Nivel10;
 
 private:
-    TSharedPtr<SWidget> MenuWidget;
-    TSharedPtr<SWidgetSwitcher> Pantallas;
-    TSharedPtr<SVerticalBox> ListaNiveles;
 
-protected:
-    UPROPERTY(EditAnywhere, Category = "Menu")
     FString CarpetaNiveles = TEXT("/Game/Scenes");
-
-    UPROPERTY(EditAnywhere, Category = "Menu", meta = (ClampMin = "1"))
     int32 MaxNiveles = 10;
 
-private:
-    // Ajustes
     float Volumen = 1.0f;
     bool bPantallaCompleta = false;
     int32 IndiceResolucion = 2;
@@ -49,8 +126,96 @@ private:
         FIntPoint(2560, 1440)
     };
 
+    void CargarAjustes();
+    void ActualizarTextos();
+    void ActualizarNiveles();
+    void AbrirNivel(int32 Nivel);
+
+    UFUNCTION()
+    void MostrarPrincipal();
+
+    UFUNCTION()
+    void MostrarAjustes();
+
+    UFUNCTION()
+    void MostrarNiveles();
+
+    UFUNCTION()
+    void Salir();
+
+    UFUNCTION()
+    void CambiarVolumen(float Nuevo);
+
+    UFUNCTION()
+    void CambiarResolucion();
+
+    UFUNCTION()
+    void CambiarPantallaCompleta();
+
+    UFUNCTION()
     void AplicarAjustes();
 
-    // Crear botones del selector
-    TSharedRef<SWidget> CrearBotonNivel(int32 Nivel);
+    UFUNCTION()
+    void Nivel1();
+
+    UFUNCTION()
+    void Nivel2();
+
+    UFUNCTION()
+    void Nivel3();
+
+    UFUNCTION()
+    void Nivel4();
+
+    UFUNCTION()
+    void Nivel5();
+
+    UFUNCTION()
+    void Nivel6();
+
+    UFUNCTION()
+    void Nivel7();
+
+    UFUNCTION()
+    void Nivel8();
+
+    UFUNCTION()
+    void Nivel9();
+
+    UFUNCTION()
+    void Nivel10();
+};
+
+// ACTOR QUE CREA EL MENU
+
+UCLASS()
+class BULLET_API AMenuPrincipal : public AActor
+{
+    GENERATED_BODY()
+
+public:
+    AMenuPrincipal();
+
+protected:
+
+    virtual void BeginPlay() override;
+
+    virtual void EndPlay(
+        const EEndPlayReason::Type EndPlayReason
+    ) override;
+
+    UPROPERTY(EditAnywhere, Category = "Menu")
+    TSubclassOf<UMenuPrincipalWidget> ClaseMenu;
+
+    UPROPERTY(EditAnywhere, Category = "Menu")
+    FString CarpetaNiveles = TEXT("/Game/Scenes");
+
+    UPROPERTY(EditAnywhere, Category = "Menu",
+        meta = (ClampMin = "1", ClampMax = "10"))
+    int32 MaxNiveles = 10;
+
+private:
+
+    UPROPERTY()
+    TObjectPtr<UMenuPrincipalWidget> MenuWidget;
 };

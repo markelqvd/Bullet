@@ -1,10 +1,14 @@
 {
 	"FileVersion": 3,
+<<<<<<< Updated upstream
 <<<<<<< HEAD
 	"EngineAssociation": "{69A6DD2E-4E51-74C5-1CF5-EABBB9E044F3}",
 =======
 	"EngineAssociation": "{F2B59F6F-4523-A2A6-F4AD-06BD29A20697}",
 >>>>>>> 36fcf2cb8dd4b93183924593198729fbf455be83
+=======
+	"EngineAssociation": "{DF4E1FFF-4D7D-A81A-EFF5-92A09251857F}",
+>>>>>>> Stashed changes
 	"Category": "",
 	"Description": "",
 	"Modules": [

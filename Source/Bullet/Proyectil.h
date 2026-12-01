@@ -45,6 +45,19 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ajustes")
 	float VelocidadBala = 700.0f;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ajustes")
+	float DuracionApuntado = 4.0f;
+
 	UFUNCTION()
 	void AlImpactar(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
+
+private:
+	bool bEnModoRedireccion = false;
+	float TiempoRestante = 0.0f;
+
+	UPROPERTY()
+	TArray<AActor*> EnemigosImpactados;
+
+	void IniciarModoRedireccion(AActor* Enemigo);
+	void ConfirmarRedireccion();
 };

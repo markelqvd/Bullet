@@ -1,28 +1,24 @@
 
 #include "MenuPrincipal.h"
 
+#include "Components/Button.h"
+#include "Components/Slider.h"
+#include "Components/TextBlock.h"
+#include "Components/WidgetSwitcher.h"
+
 #include "Engine/Engine.h"
-#include "Engine/GameViewportClient.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/GameUserSettings.h"
+
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
+
 #include "Misc/App.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/PackageName.h"
 
-#include "Widgets/SBoxPanel.h"
-#include "Widgets/Layout/SBox.h"
-#include "Widgets/Layout/SBorder.h"
-#include "Widgets/Layout/SWidgetSwitcher.h"
-#include "Widgets/Input/SButton.h"
-#include "Widgets/Input/SSlider.h"
-#include "Widgets/Text/STextBlock.h"
-#include "Styling/CoreStyle.h"
-#include "Input/Reply.h"
-
 // ======================================
-// CONSTRUCTOR
+// ACTOR DEL MENU
 // ======================================
 
 AMenuPrincipal::AMenuPrincipal()
@@ -30,513 +26,310 @@ AMenuPrincipal::AMenuPrincipal()
     PrimaryActorTick.bCanEverTick = false;
 }
 
-// ======================================
-// INICIAR MENU
-// ======================================
-
 void AMenuPrincipal::BeginPlay()
 {
     Super::BeginPlay();
 
-    if (!GEngine || !GEngine->GameViewport)
+    APlayerController* PC =
+        GetWorld()->GetFirstPlayerController();
+
+    if (!PC || !ClaseMenu)
+    {
+        UE_LOG(LogTemp, Warning,
+            TEXT("MenuPrincipal: falta asignar ClaseMenu o PlayerController"));
+
+        return;
+    }
+
+    MenuWidget = CreateWidget<UMenuPrincipalWidget>(
+        PC, ClaseMenu
+    );
+
+    if (!MenuWidget)
     {
         return;
     }
 
-    // Recuperar volumen guardado
-    GConfig->GetFloat(
-        TEXT("Bullet.Ajustes"),
-        TEXT("Volumen"),
-        Volumen,
-        GGameUserSettingsIni
+    MenuWidget->Configurar(
+        CarpetaNiveles,
+        MaxNiveles
     );
+
+    MenuWidget->AddToViewport(100);
+
+    PC->SetInputMode(FInputModeUIOnly());
+    PC->bShowMouseCursor = true;
+}
+
+void AMenuPrincipal::EndPlay(
+    const EEndPlayReason::Type EndPlayReason)
+{
+    if (IsValid(MenuWidget))
+    {
+        MenuWidget->RemoveFromParent();
+        MenuWidget = nullptr;
+    }
+
+    Super::EndPlay(EndPlayReason);
+}
+
+// ======================================
+// CONECTAR BOTONES DEL WIDGET
+// ======================================
+
+void UMenuPrincipalWidget::NativeOnInitialized()
+{
+    Super::NativeOnInitialized();
+
+    BTN_Jugar->OnClicked.AddDynamic(
+        this, &UMenuPrincipalWidget::MostrarNiveles);
+
+    BTN_Ajustes->OnClicked.AddDynamic(
+        this, &UMenuPrincipalWidget::MostrarAjustes);
+
+    BTN_Salir->OnClicked.AddDynamic(
+        this, &UMenuPrincipalWidget::Salir);
+
+    BTN_VolverAjustes->OnClicked.AddDynamic(
+        this, &UMenuPrincipalWidget::MostrarPrincipal);
+
+    BTN_VolverNiveles->OnClicked.AddDynamic(
+        this, &UMenuPrincipalWidget::MostrarPrincipal);
+
+    BTN_Resolucion->OnClicked.AddDynamic(
+        this, &UMenuPrincipalWidget::CambiarResolucion);
+
+    BTN_PantallaCompleta->OnClicked.AddDynamic(
+        this, &UMenuPrincipalWidget::CambiarPantallaCompleta);
+
+    BTN_Aplicar->OnClicked.AddDynamic(
+        this, &UMenuPrincipalWidget::AplicarAjustes);
+
+    SLD_Volumen->OnValueChanged.AddDynamic(
+        this, &UMenuPrincipalWidget::CambiarVolumen);
+
+    // Conectar botones de niveles existentes
+
+    if (BTN_Nivel1)
+        BTN_Nivel1->OnClicked.AddDynamic(
+            this, &UMenuPrincipalWidget::Nivel1);
+
+    if (BTN_Nivel2)
+        BTN_Nivel2->OnClicked.AddDynamic(
+            this, &UMenuPrincipalWidget::Nivel2);
+
+    if (BTN_Nivel3)
+        BTN_Nivel3->OnClicked.AddDynamic(
+            this, &UMenuPrincipalWidget::Nivel3);
+
+    if (BTN_Nivel4)
+        BTN_Nivel4->OnClicked.AddDynamic(
+            this, &UMenuPrincipalWidget::Nivel4);
+
+    if (BTN_Nivel5)
+        BTN_Nivel5->OnClicked.AddDynamic(
+            this, &UMenuPrincipalWidget::Nivel5);
+
+    if (BTN_Nivel6)
+        BTN_Nivel6->OnClicked.AddDynamic(
+            this, &UMenuPrincipalWidget::Nivel6);
+
+    if (BTN_Nivel7)
+        BTN_Nivel7->OnClicked.AddDynamic(
+            this, &UMenuPrincipalWidget::Nivel7);
+
+    if (BTN_Nivel8)
+        BTN_Nivel8->OnClicked.AddDynamic(
+            this, &UMenuPrincipalWidget::Nivel8);
+
+    if (BTN_Nivel9)
+        BTN_Nivel9->OnClicked.AddDynamic(
+            this, &UMenuPrincipalWidget::Nivel9);
+
+    if (BTN_Nivel10)
+        BTN_Nivel10->OnClicked.AddDynamic(
+            this, &UMenuPrincipalWidget::Nivel10);
+}
+
+// ======================================
+// CONFIGURACION INICIAL
+// ======================================
+
+void UMenuPrincipalWidget::Configurar(
+    const FString& Carpeta,
+    int32 Maximo)
+{
+    CarpetaNiveles = Carpeta;
+    MaxNiveles = FMath::Clamp(Maximo, 1, 10);
+
+    CargarAjustes();
+    ActualizarTextos();
+    ActualizarNiveles();
+    MostrarPrincipal();
+}
+
+// ======================================
+// CAMBIAR PANTALLAS
+// ======================================
+
+void UMenuPrincipalWidget::MostrarPrincipal()
+{
+    Pantallas->SetActiveWidget(PaginaPrincipal);
+}
+
+void UMenuPrincipalWidget::MostrarAjustes()
+{
+    Pantallas->SetActiveWidget(PaginaAjustes);
+}
+
+void UMenuPrincipalWidget::MostrarNiveles()
+{
+    ActualizarNiveles();
+    Pantallas->SetActiveWidget(PaginaNiveles);
+}
+
+void UMenuPrincipalWidget::Salir()
+{
+    UKismetSystemLibrary::QuitGame(
+        this,
+        GetOwningPlayer(),
+        EQuitPreference::Quit,
+        false
+    );
+}
+
+// ======================================
+// CARGAR AJUSTES GUARDADOS
+// ======================================
+
+void UMenuPrincipalWidget::CargarAjustes()
+{
+    if (GConfig)
+    {
+        GConfig->GetFloat(
+            TEXT("Bullet.Ajustes"),
+            TEXT("Volumen"),
+            Volumen,
+            GGameUserSettingsIni
+        );
+    }
 
     Volumen = FMath::Clamp(Volumen, 0.0f, 1.0f);
+
     FApp::SetVolumeMultiplier(Volumen);
 
-    // Recuperar ajustes de pantalla
-    if (UGameUserSettings* Config =
-        GEngine->GetGameUserSettings())
+    SLD_Volumen->SetValue(Volumen);
+
+    if (GEngine)
     {
-        bPantallaCompleta =
-            Config->GetFullscreenMode() != EWindowMode::Windowed;
+        UGameUserSettings* Config =
+            GEngine->GetGameUserSettings();
 
-        FIntPoint Actual = Config->GetScreenResolution();
-
-        int32 Encontrado = Resoluciones.IndexOfByKey(Actual);
-
-        if (Encontrado == INDEX_NONE &&
-            Actual.X > 0 && Actual.Y > 0)
+        if (Config)
         {
-            Encontrado = Resoluciones.Add(Actual);
-        }
+            bPantallaCompleta =
+                Config->GetFullscreenMode()
+                != EWindowMode::Windowed;
 
-        if (Encontrado != INDEX_NONE)
-        {
-            IndiceResolucion = Encontrado;
-        }
-    }
+            FIntPoint Actual =
+                Config->GetScreenResolution();
 
- 
+            int32 Encontrado =
+                Resoluciones.IndexOfByKey(Actual);
 
-    MenuWidget =
-        SNew(SBorder)
-        .BorderBackgroundColor(
-            FLinearColor(0.03f, 0.05f, 0.08f, 1.0f)
-        )
-        .HAlign(HAlign_Center)
-        .VAlign(VAlign_Center)
-        [
-            SAssignNew(Pantallas, SWidgetSwitcher)
-
-                +SWidgetSwitcher::Slot()
-                [
-                    SNew(SVerticalBox)
-
-                        // TITULO BULLET
-                        + SVerticalBox::Slot()
-                        .AutoHeight()
-                        .HAlign(HAlign_Center)
-                        .Padding(0, 0, 0, 35)
-                        [
-                            SNew(STextBlock)
-                                .Text(FText::FromString(TEXT("BULLET")))
-                                .Font(
-                                    FCoreStyle::GetDefaultFontStyle("Bold", 50)
-                                )
-                        ]
-
-                    // JUGAR
-                    + SVerticalBox::Slot()
-                        .AutoHeight()
-                        .Padding(0, 0, 0, 12)
-                        [
-                            SNew(SBox)
-                                .WidthOverride(260)
-                                .HeightOverride(55)
-                                [
-                                    SNew(SButton)
-                                        .HAlign(HAlign_Center)
-                                        .VAlign(VAlign_Center)
-                                        .OnClicked_Lambda([this]()
-                                            {
-                                                // Abrir selector de niveles
-                                                if (Pantallas.IsValid())
-                                                {
-                                                    Pantallas->SetActiveWidgetIndex(2);
-                                                }
-
-                                                return FReply::Handled();
-                                            })
-                                        [
-                                            SNew(STextBlock)
-                                                .Text(FText::FromString(TEXT("JUGAR")))
-                                        ]
-                                ]
-                        ]
-
-                    // AJUSTES
-                    + SVerticalBox::Slot()
-                        .AutoHeight()
-                        .Padding(0, 0, 0, 12)
-                        [
-                            SNew(SBox)
-                                .WidthOverride(260)
-                                .HeightOverride(55)
-                                [
-                                    SNew(SButton)
-                                        .HAlign(HAlign_Center)
-                                        .VAlign(VAlign_Center)
-                                        .OnClicked_Lambda([this]()
-                                            {
-                                                if (Pantallas.IsValid())
-                                                {
-                                                    Pantallas->SetActiveWidgetIndex(1);
-                                                }
-
-                                                return FReply::Handled();
-                                            })
-                                        [
-                                            SNew(STextBlock)
-                                                .Text(FText::FromString(TEXT("AJUSTES")))
-                                        ]
-                                ]
-                        ]
-
-                    // SALIR
-                    + SVerticalBox::Slot()
-                        .AutoHeight()
-                        [
-                            SNew(SBox)
-                                .WidthOverride(260)
-                                .HeightOverride(55)
-                                [
-                                    SNew(SButton)
-                                        .HAlign(HAlign_Center)
-                                        .VAlign(VAlign_Center)
-                                        .OnClicked_Lambda([this]()
-                                            {
-                                                UKismetSystemLibrary::QuitGame(
-                                                    this,
-                                                    GetWorld()->GetFirstPlayerController(),
-                                                    EQuitPreference::Quit,
-                                                    false
-                                                );
-
-                                                return FReply::Handled();
-                                            })
-                                        [
-                                            SNew(STextBlock)
-                                                .Text(FText::FromString(TEXT("SALIR")))
-                                        ]
-                                ]
-                        ]
-                ]
-
-            
-            // PANTALLA 1: AJUSTES
-            
-
-            +SWidgetSwitcher::Slot()
-                [
-                    SNew(SVerticalBox)
-
-                        // TITULO
-                        + SVerticalBox::Slot()
-                        .AutoHeight()
-                        .HAlign(HAlign_Center)
-                        .Padding(0, 0, 0, 35)
-                        [
-                            SNew(STextBlock)
-                                .Text(FText::FromString(TEXT("AJUSTES")))
-                                .Font(
-                                    FCoreStyle::GetDefaultFontStyle("Bold", 40)
-                                )
-                        ]
-
-                    // VOLUMEN
-                    + SVerticalBox::Slot()
-                        .AutoHeight()
-                        .Padding(0, 0, 0, 10)
-                        [
-                            SNew(STextBlock)
-                                .Text_Lambda([this]()
-                                    {
-                                        int32 Porcentaje =
-                                            FMath::RoundToInt(Volumen * 100.0f);
-
-                                        return FText::FromString(
-                                            FString::Printf(
-                                                TEXT("VOLUMEN GENERAL: %d%%"),
-                                                Porcentaje
-                                            )
-                                        );
-                                    })
-                        ]
-
-                    // BARRA DE VOLUMEN
-                    + SVerticalBox::Slot()
-                        .AutoHeight()
-                        .Padding(0, 0, 0, 25)
-                        [
-                            SNew(SBox)
-                                .WidthOverride(300)
-                                [
-                                    SNew(SSlider)
-                                        .Value_Lambda([this]()
-                                            {
-                                                return Volumen;
-                                            })
-                                        .OnValueChanged_Lambda([this](float Nuevo)
-                                            {
-                                                Volumen = FMath::Clamp(
-                                                    Nuevo, 0.0f, 1.0f
-                                                );
-
-                                                FApp::SetVolumeMultiplier(Volumen);
-
-                                                GConfig->SetFloat(
-                                                    TEXT("Bullet.Ajustes"),
-                                                    TEXT("Volumen"),
-                                                    Volumen,
-                                                    GGameUserSettingsIni
-                                                );
-
-                                                GConfig->Flush(
-                                                    false,
-                                                    GGameUserSettingsIni
-                                                );
-                                            })
-                                ]
-                        ]
-
-                    // RESOLUCION
-                    + SVerticalBox::Slot()
-                        .AutoHeight()
-                        .Padding(0, 0, 0, 15)
-                        [
-                            SNew(SBox)
-                                .WidthOverride(300)
-                                .HeightOverride(50)
-                                [
-                                    SNew(SButton)
-                                        .HAlign(HAlign_Center)
-                                        .VAlign(VAlign_Center)
-                                        .OnClicked_Lambda([this]()
-                                            {
-                                                IndiceResolucion =
-                                                    (IndiceResolucion + 1) %
-                                                    Resoluciones.Num();
-
-                                                return FReply::Handled();
-                                            })
-                                        [
-                                            SNew(STextBlock)
-                                                .Text_Lambda([this]()
-                                                    {
-                                                        FIntPoint R =
-                                                            Resoluciones[IndiceResolucion];
-
-                                                        return FText::FromString(
-                                                            FString::Printf(
-                                                                TEXT("RESOLUCION: %d x %d"),
-                                                                R.X, R.Y
-                                                            )
-                                                        );
-                                                    })
-                                        ]
-                                ]
-                        ]
-
-                    // PANTALLA COMPLETA
-                    + SVerticalBox::Slot()
-                        .AutoHeight()
-                        .Padding(0, 0, 0, 25)
-                        [
-                            SNew(SBox)
-                                .WidthOverride(300)
-                                .HeightOverride(50)
-                                [
-                                    SNew(SButton)
-                                        .HAlign(HAlign_Center)
-                                        .VAlign(VAlign_Center)
-                                        .OnClicked_Lambda([this]()
-                                            {
-                                                bPantallaCompleta = !bPantallaCompleta;
-                                                return FReply::Handled();
-                                            })
-                                        [
-                                            SNew(STextBlock)
-                                                .Text_Lambda([this]()
-                                                    {
-                                                        return FText::FromString(
-                                                            bPantallaCompleta
-                                                            ? TEXT("PANTALLA COMPLETA: SI")
-                                                            : TEXT("PANTALLA COMPLETA: NO")
-                                                        );
-                                                    })
-                                        ]
-                                ]
-                        ]
-
-                    // APLICAR
-                    + SVerticalBox::Slot()
-                        .AutoHeight()
-                        .Padding(0, 0, 0, 12)
-                        [
-                            SNew(SBox)
-                                .WidthOverride(300)
-                                .HeightOverride(50)
-                                [
-                                    SNew(SButton)
-                                        .HAlign(HAlign_Center)
-                                        .VAlign(VAlign_Center)
-                                        .OnClicked_Lambda([this]()
-                                            {
-                                                AplicarAjustes();
-                                                return FReply::Handled();
-                                            })
-                                        [
-                                            SNew(STextBlock)
-                                                .Text(FText::FromString(TEXT("APLICAR")))
-                                        ]
-                                ]
-                        ]
-
-                    // VOLVER AL MENU
-                    + SVerticalBox::Slot()
-                        .AutoHeight()
-                        [
-                            SNew(SBox)
-                                .WidthOverride(300)
-                                .HeightOverride(50)
-                                [
-                                    SNew(SButton)
-                                        .HAlign(HAlign_Center)
-                                        .VAlign(VAlign_Center)
-                                        .OnClicked_Lambda([this]()
-                                            {
-                                                if (Pantallas.IsValid())
-                                                {
-                                                    Pantallas->SetActiveWidgetIndex(0);
-                                                }
-
-                                                return FReply::Handled();
-                                            })
-                                        [
-                                            SNew(STextBlock)
-                                                .Text(FText::FromString(TEXT("VOLVER")))
-                                        ]
-                                ]
-                        ]
-                ]
-
-            
-            // PANTALLA 2: SELECTOR
-            
-
-            +SWidgetSwitcher::Slot()
-                [
-                    SNew(SVerticalBox)
-
-                        // TITULO
-                        + SVerticalBox::Slot()
-                        .AutoHeight()
-                        .HAlign(HAlign_Center)
-                        .Padding(0, 0, 0, 25)
-                        [
-                            SNew(STextBlock)
-                                .Text(FText::FromString(
-                                    TEXT("SELECCIONAR NIVEL")
-                                ))
-                                .Font(
-                                    FCoreStyle::GetDefaultFontStyle("Bold", 35)
-                                )
-                        ]
-
-                    + SVerticalBox::Slot()
-                        .AutoHeight()
-                        .Padding(0, 0, 0, 15)
-                        [
-                            SAssignNew(ListaNiveles, SVerticalBox)
-                        ]
-
-                        // VOLVER AL MENU PRINCIPAL
-                        + SVerticalBox::Slot()
-                        .AutoHeight()
-                        [
-                            SNew(SBox)
-                                .WidthOverride(300)
-                                .HeightOverride(50)
-                                [
-                                    SNew(SButton)
-                                        .HAlign(HAlign_Center)
-                                        .VAlign(VAlign_Center)
-                                        .OnClicked_Lambda([this]()
-                                            {
-                                                if (Pantallas.IsValid())
-                                                {
-                                                    Pantallas->SetActiveWidgetIndex(0);
-                                                }
-
-                                                return FReply::Handled();
-                                            })
-                                        [
-                                            SNew(STextBlock)
-                                                .Text(FText::FromString(TEXT("VOLVER")))
-                                        ]
-                                ]
-                        ]
-                ]
-        ];
-
-    if (ListaNiveles.IsValid())
-    {
-        for (int32 Nivel = 1; Nivel <= MaxNiveles; ++Nivel)
-        {
-            const FString RutaNivel =
-                FString::Printf(TEXT("%s/Level%d"), *CarpetaNiveles, Nivel);
-
-            if (!FPackageName::DoesPackageExist(RutaNivel))
+            if (Encontrado == INDEX_NONE &&
+                Actual.X > 0 && Actual.Y > 0)
             {
-                continue;
+                Encontrado = Resoluciones.Add(Actual);
             }
 
-            ListaNiveles->AddSlot()
-                .AutoHeight()
-                .Padding(0, 0, 0, 10)
-                [
-                    CrearBotonNivel(Nivel)
-                ];
+            if (Encontrado != INDEX_NONE)
+            {
+                IndiceResolucion = Encontrado;
+            }
         }
     }
+}
 
-    // Mostrar menu
-    GEngine->GameViewport->AddViewportWidgetContent(
-        MenuWidget.ToSharedRef(),
-        100
+// ======================================
+// ACTUALIZAR TEXTOS DE AJUSTES
+// ======================================
+
+void UMenuPrincipalWidget::ActualizarTextos()
+{
+    TXT_Volumen->SetText(
+        FText::FromString(
+            FString::Printf(
+                TEXT("VOLUMEN GENERAL: %d%%"),
+                FMath::RoundToInt(Volumen * 100.0f)
+            )
+        )
     );
 
-    // Activar cursor
-    if (APlayerController* PC =
-        GetWorld()->GetFirstPlayerController())
-    {
-        PC->SetInputMode(FInputModeUIOnly());
-        PC->bShowMouseCursor = true;
-    }
+    FIntPoint R = Resoluciones[IndiceResolucion];
+
+    TXT_Resolucion->SetText(
+        FText::FromString(
+            FString::Printf(
+                TEXT("RESOLUCION: %d x %d"),
+                R.X, R.Y
+            )
+        )
+    );
+
+    TXT_PantallaCompleta->SetText(
+        FText::FromString(
+            bPantallaCompleta
+            ? TEXT("PANTALLA COMPLETA: SI")
+            : TEXT("PANTALLA COMPLETA: NO")
+        )
+    );
 }
 
+// ======================================
+// CAMBIAR AJUSTES
+// ======================================
 
-// CREAR BOTONES DE LOS NIVELES
-
-
-TSharedRef<SWidget> AMenuPrincipal::CrearBotonNivel(int32 Nivel)
+void UMenuPrincipalWidget::CambiarVolumen(float Nuevo)
 {
-    return SNew(SBox)
-        .WidthOverride(300)
-        .HeightOverride(50)
-        [
-            SNew(SButton)
-                .HAlign(HAlign_Center)
-                .VAlign(VAlign_Center)
-                .OnClicked_Lambda([this, Nivel]()
-                    {
-                        // Devolver control al juego
-                        if (APlayerController* PC =
-                            GetWorld()->GetFirstPlayerController())
-                        {
-                            PC->SetInputMode(FInputModeGameOnly());
-                            PC->bShowMouseCursor = false;
-                        }
+    Volumen = FMath::Clamp(Nuevo, 0.0f, 1.0f);
 
-                        // Cargar Level1, Level2, etc.
-                        FString NombreNivel = FString::Printf(
-                            TEXT("%s/Level%d"), *CarpetaNiveles, Nivel);
+    FApp::SetVolumeMultiplier(Volumen);
 
-                        UGameplayStatics::OpenLevel(
-                            this,
-                            FName(*NombreNivel)
-                        );
+    if (GConfig)
+    {
+        GConfig->SetFloat(
+            TEXT("Bullet.Ajustes"),
+            TEXT("Volumen"),
+            Volumen,
+            GGameUserSettingsIni
+        );
 
-                        return FReply::Handled();
-                    })
-                [
-                    SNew(STextBlock)
-                        .Text(FText::FromString(
-                            FString::Printf(
-                                TEXT("NIVEL %d"),
-                                Nivel
-                            )
-                        ))
-                ]
-        ];
+        GConfig->Flush(
+            false,
+            GGameUserSettingsIni
+        );
+    }
+
+    ActualizarTextos();
 }
 
+void UMenuPrincipalWidget::CambiarResolucion()
+{
+    IndiceResolucion =
+        (IndiceResolucion + 1) % Resoluciones.Num();
 
-// APLICAR AJUSTES
+    ActualizarTextos();
+}
 
+void UMenuPrincipalWidget::CambiarPantallaCompleta()
+{
+    bPantallaCompleta = !bPantallaCompleta;
 
-void AMenuPrincipal::AplicarAjustes()
+    ActualizarTextos();
+}
+
+void UMenuPrincipalWidget::AplicarAjustes()
 {
     if (!GEngine)
     {
@@ -566,25 +359,91 @@ void AMenuPrincipal::AplicarAjustes()
     Config->SaveSettings();
 }
 
+// ======================================
+// DETECTAR NIVELES DISPONIBLES
+// ======================================
 
-// CERRAR MENU
-
-
-void AMenuPrincipal::EndPlay(
-    const EEndPlayReason::Type EndPlayReason)
+void UMenuPrincipalWidget::ActualizarNiveles()
 {
-    if (GEngine &&
-        GEngine->GameViewport &&
-        MenuWidget.IsValid())
+    UButton* Botones[] = {
+        BTN_Nivel1,
+        BTN_Nivel2,
+        BTN_Nivel3,
+        BTN_Nivel4,
+        BTN_Nivel5,
+        BTN_Nivel6,
+        BTN_Nivel7,
+        BTN_Nivel8,
+        BTN_Nivel9,
+        BTN_Nivel10
+    };
+
+    for (int32 i = 0; i < 10; ++i)
     {
-        GEngine->GameViewport->RemoveViewportWidgetContent(
-            MenuWidget.ToSharedRef()
+        if (!Botones[i])
+        {
+            continue;
+        }
+
+        FString RutaNivel = FString::Printf(
+            TEXT("%s/Level%d"),
+            *CarpetaNiveles,
+            i + 1
+        );
+
+        bool bDisponible =
+            (i + 1 <= MaxNiveles) &&
+            FPackageName::DoesPackageExist(RutaNivel);
+
+        Botones[i]->SetVisibility(
+            bDisponible
+            ? ESlateVisibility::Visible
+            : ESlateVisibility::Collapsed
         );
     }
-
-    MenuWidget.Reset();
-    Pantallas.Reset();
-    ListaNiveles.Reset();
-
-    Super::EndPlay(EndPlayReason);
 }
+
+// ======================================
+// ABRIR NIVEL
+// ======================================
+
+void UMenuPrincipalWidget::AbrirNivel(int32 Nivel)
+{
+    if (Nivel < 1 || Nivel > MaxNiveles)
+    {
+        return;
+    }
+
+    FString RutaNivel = FString::Printf(
+        TEXT("%s/Level%d"),
+        *CarpetaNiveles,
+        Nivel
+    );
+
+    if (!FPackageName::DoesPackageExist(RutaNivel))
+    {
+        return;
+    }
+
+    if (APlayerController* PC = GetOwningPlayer())
+    {
+        PC->SetInputMode(FInputModeGameOnly());
+        PC->bShowMouseCursor = false;
+    }
+
+    UGameplayStatics::OpenLevel(
+        this,
+        FName(*RutaNivel)
+    );
+}
+
+void UMenuPrincipalWidget::Nivel1() { AbrirNivel(1); }
+void UMenuPrincipalWidget::Nivel2() { AbrirNivel(2); }
+void UMenuPrincipalWidget::Nivel3() { AbrirNivel(3); }
+void UMenuPrincipalWidget::Nivel4() { AbrirNivel(4); }
+void UMenuPrincipalWidget::Nivel5() { AbrirNivel(5); }
+void UMenuPrincipalWidget::Nivel6() { AbrirNivel(6); }
+void UMenuPrincipalWidget::Nivel7() { AbrirNivel(7); }
+void UMenuPrincipalWidget::Nivel8() { AbrirNivel(8); }
+void UMenuPrincipalWidget::Nivel9() { AbrirNivel(9); }
+void UMenuPrincipalWidget::Nivel10() { AbrirNivel(10); }

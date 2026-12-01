@@ -24,6 +24,8 @@ void AEnemigoPatrulla::BeginPlay()
 	Super::BeginPlay();
 
 	Vida = VidaMaxima;
+	PosicionInicial = GetActorLocation();
+	GetCharacterMovement()->MaxWalkSpeed = VelocidadPatrulla;
 
 	Jugador = UGameplayStatics::GetPlayerPawn(this, 0);
 
@@ -172,8 +174,7 @@ void AEnemigoPatrulla::IniciarPatrulla()
 void AEnemigoPatrulla::IrAlSiguientePunto()
 {
 	AAIController* ControladorIA = Cast<AAIController>(GetController());
-	if (!ControladorIA || PuntosDePatrulla.IsEmpty() || Vida <= 0.0f)
-	{
+	if (!ControladorIA || PuntosDePatrulla.IsEmpty() || Vida <= 0.0f || EstadoActual != EEstadoEnemigo::Buscando) {
 		return;
 	}
 
@@ -212,9 +213,25 @@ void AEnemigoPatrulla::IrAlSiguientePunto()
 
 void AEnemigoPatrulla::AlTerminarMovimiento(FAIRequestID RequestID, EPathFollowingResult::Type Resultado)
 {
-	// Espera y luego va al siguiente punto
-	GetWorldTimerManager().SetTimer(TemporizadorEspera, this, &AEnemigoPatrulla::IrAlSiguientePunto,
-		FMath::Max(TiempoDeEspera, 0.01f), false);
+	if (Resultado == EPathFollowingResult::Aborted)
+	{
+		return;
+	}
+
+	switch (EstadoActual)
+	{
+	case EEstadoEnemigo::Buscando:
+		GetWorldTimerManager().SetTimer(TemporizadorEspera, this, &AEnemigoPatrulla::IrAlSiguientePunto,
+			FMath::Max(TiempoDeEspera, 0.01f), false);
+		break;
+
+	case EEstadoEnemigo::Detectado:
+		GetWorldTimerManager().SetTimer(TemporizadorEspera, this, &AEnemigoPatrulla::PerseguirJugador, 0.2f, false);
+		break;
+
+	default:
+		break;
+	}
 }
 
 float AEnemigoPatrulla::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent,
@@ -260,9 +277,31 @@ void AEnemigoPatrulla::CambiarEstado(EEstadoEnemigo Nuevo)
 	}
 
 	EstadoActual = Nuevo;
-	if (Nuevo == EEstadoEnemigo::Detectado)
+	GetWorldTimerManager().ClearTimer(TemporizadorEspera);
+	bInvestigando = false;
+
+	AAIController* ControladorIA = Cast<AAIController>(GetController());
+
+	switch (Nuevo)
 	{
+	case EEstadoEnemigo::Buscando:
+		GetCharacterMovement()->MaxWalkSpeed = VelocidadPatrulla;
+		IrAlSiguientePunto();
+		break;
+
+	case EEstadoEnemigo::Sospecha:
+		GetCharacterMovement()->MaxWalkSpeed = VelocidadSospecha;
+		if (ControladorIA)
+		{
+			ControladorIA->StopMovement();
+		}
+		break;
+
+	case EEstadoEnemigo::Detectado:
+		GetCharacterMovement()->MaxWalkSpeed = VelocidadPersecucion;
 		TiempoSinVerlo = 0.0f;
+		PerseguirJugador();
+		break;
 	}
 
 	AvisoPatrulla(FString::Printf(TEXT("Nuevo estado: %s"), *UEnum::GetValueAsString(EstadoActual)));
@@ -272,6 +311,12 @@ void AEnemigoPatrulla::ActualizarSospecha(float DeltaTime)
 {
 	if (EstadoActual == EEstadoEnemigo::Detectado)
 	{
+		return;
+	}
+	if (TiempoDescanso > 0.0f)
+	{
+		TiempoDescanso -= DeltaTime;
+		Sospecha = 0.0f;
 		return;
 	}
 
@@ -317,9 +362,37 @@ void AEnemigoPatrulla::ActualizarEstado(float DeltaTime)
 		{
 			CambiarEstado(EEstadoEnemigo::Buscando);
 		}
+		else if (bVeJugador)
+		{
+			if (bInvestigando)
+			{
+				if (AAIController* ControladorIA = Cast<AAIController>(GetController()))
+				{
+					ControladorIA->StopMovement();
+				}
+				bInvestigando = false;
+			}
+			GirarHacia(UltimaPosicionConocida, DeltaTime);
+		}
+		else if (!bInvestigando)
+		{
+			InvestigarUltimaPosicion();
+		}
 		break;
 
 	case EEstadoEnemigo::Detectado:
+	{
+		const bool bDemasiadoLejos = DistanciaMaximaPersecucion > 0.0f &&
+			FVector::Dist(GetActorLocation(), PosicionInicial) > DistanciaMaximaPersecucion;
+
+		if (bDemasiadoLejos)
+		{
+			Sospecha = 0.0f;
+			TiempoDescanso = DescansoTrasRendirse;
+			CambiarEstado(EEstadoEnemigo::Buscando);
+			break;
+		}
+
 		if (bVeJugador)
 		{
 			TiempoSinVerlo = 0.0f;
@@ -336,4 +409,46 @@ void AEnemigoPatrulla::ActualizarEstado(float DeltaTime)
 		}
 		break;
 	}
+	}
 }
+
+	void AEnemigoPatrulla::PerseguirJugador()
+	{
+		AAIController* ControladorIA = Cast<AAIController>(GetController());
+		if (!ControladorIA || !Jugador || EstadoActual != EEstadoEnemigo::Detectado)
+		{
+			return;
+		}
+
+		const EPathFollowingRequestResult::Type Resultado =
+			ControladorIA->MoveToActor(Jugador, RadioAlcanzarJugador, true, true, false, nullptr, true);
+
+		if (Resultado != EPathFollowingRequestResult::RequestSuccessful)
+		{
+			GetWorldTimerManager().SetTimer(TemporizadorEspera, this, &AEnemigoPatrulla::PerseguirJugador, 0.3f, false);
+		}
+	}
+
+	void AEnemigoPatrulla::InvestigarUltimaPosicion()
+	{
+		AAIController* ControladorIA = Cast<AAIController>(GetController());
+		if (!ControladorIA)
+		{
+			return;
+		}
+
+		bInvestigando = true;
+		ControladorIA->MoveToLocation(UltimaPosicionConocida, RadioLlegada, true, true, true, false, nullptr, true);
+	}
+
+	void AEnemigoPatrulla::GirarHacia(const FVector & Punto, float DeltaTime)
+	{
+		FRotator Objetivo = (Punto - GetActorLocation()).Rotation();
+		Objetivo.Pitch = 0.0f;
+		Objetivo.Roll = 0.0f;
+
+		SetActorRotation(FMath::RInterpTo(GetActorRotation(), Objetivo, DeltaTime, VelocidadGiro));
+	}
+	
+
+

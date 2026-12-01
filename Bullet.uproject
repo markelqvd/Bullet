@@ -1,6 +1,10 @@
 {
 	"FileVersion": 3,
+<<<<<<< HEAD
 	"EngineAssociation": "{69A6DD2E-4E51-74C5-1CF5-EABBB9E044F3}",
+=======
+	"EngineAssociation": "{F2B59F6F-4523-A2A6-F4AD-06BD29A20697}",
+>>>>>>> 36fcf2cb8dd4b93183924593198729fbf455be83
 	"Category": "",
 	"Description": "",
 	"Modules": [

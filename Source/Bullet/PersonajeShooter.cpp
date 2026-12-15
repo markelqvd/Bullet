@@ -1,5 +1,7 @@
 #include "PersonajeShooter.h"
 #include "Proyectil.h"
+#include "ProyectilRebote.h"
+#include "ProyectilExplosivo.h"
 #include "MiHUD.h"
 #include "PartidaSubsystem.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -18,6 +20,10 @@ APersonajeShooter::APersonajeShooter()
 	CamaraPrimeraPersona->SetRelativeLocation(FVector(0.0f, 15.0f, 0.0f));
 	CamaraPrimeraPersona->bUsePawnControlRotation = true;
 	CamaraPrimeraPersona->SetActive(false);
+
+	TiposDeBala.Add(AProyectil::StaticClass());
+	TiposDeBala.Add(AProyectilRebote::StaticClass());
+	TiposDeBala.Add(AProyectilExplosivo::StaticClass());
 }
 
 void APersonajeShooter::BeginPlay()
@@ -39,6 +45,39 @@ void APersonajeShooter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 	PlayerInputComponent->BindKey(EKeys::P, IE_Pressed, this, &APersonajeShooter::PulsarPausa).bExecuteWhenPaused = true;
 	PlayerInputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &APersonajeShooter::PulsarPausa).bExecuteWhenPaused = true;
 	PlayerInputComponent->BindKey(EKeys::R, IE_Pressed, this, &APersonajeShooter::PulsarReiniciar);
+
+	PlayerInputComponent->BindKey(EKeys::One, IE_Pressed, this, &APersonajeShooter::SeleccionarBala1);
+	PlayerInputComponent->BindKey(EKeys::Two, IE_Pressed, this, &APersonajeShooter::SeleccionarBala2);
+	PlayerInputComponent->BindKey(EKeys::Three, IE_Pressed, this, &APersonajeShooter::SeleccionarBala3);
+}
+
+void APersonajeShooter::SeleccionarBala1() { SeleccionarBala(0); }
+void APersonajeShooter::SeleccionarBala2() { SeleccionarBala(1); }
+void APersonajeShooter::SeleccionarBala3() { SeleccionarBala(2); }
+
+void APersonajeShooter::SeleccionarBala(int32 Indice)
+{
+	if (bBalaDisparada || !TiposDeBala.IsValidIndex(Indice) || !TiposDeBala[Indice])
+	{
+		return;
+	}
+	IndiceBala = Indice;
+}
+
+TSubclassOf<AProyectil> APersonajeShooter::GetClaseBalaActual() const
+{
+	if (TiposDeBala.IsValidIndex(IndiceBala) && TiposDeBala[IndiceBala])
+	{
+		return TiposDeBala[IndiceBala];
+	}
+	return AProyectil::StaticClass();
+}
+
+FString APersonajeShooter::GetNombreBalaActual() const
+{
+	const TSubclassOf<AProyectil> Clase = GetClaseBalaActual();
+	const AProyectil* PorDefecto = Clase ? Clase->GetDefaultObject<AProyectil>() : nullptr;
+	return PorDefecto ? PorDefecto->NombreBala : FString(TEXT("Normal"));
 }
 
 void APersonajeShooter::PulsarPausa()
@@ -189,7 +228,8 @@ void APersonajeShooter::Disparar()
 	FActorSpawnParameters SpawnParams;
 	SpawnParams.Owner = this;
 
-	AProyectil* Bala = GetWorld()->SpawnActor<AProyectil>(AProyectil::StaticClass(), OrigenBala, RotacionBala, SpawnParams);
+	UClass* Clase = GetClaseBalaActual();
+	AProyectil* Bala = GetWorld()->SpawnActor<AProyectil>(Clase, OrigenBala, RotacionBala, SpawnParams);
 	if (Bala)
 	{
 		PC->SetControlRotation(RotacionBala);

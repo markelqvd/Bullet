@@ -1,5 +1,7 @@
 #include "MiHUD.h"
 #include "PartidaSubsystem.h"
+#include "PersonajeShooter.h"
+#include "Proyectil.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/Font.h"
@@ -80,6 +82,12 @@ void AMiHUD::DibujarInfoPartida(UPartidaSubsystem* Partida)
 	DibujarTexto(FString::Printf(TEXT("INTENTO: %d"), Partida->GetIntentoActual()),
 		30.0f, 125.0f, FLinearColor(1.0f, 0.85f, 0.4f), Grande, 1.5f);
 
+	if (const APersonajeShooter* Personaje = Cast<APersonajeShooter>(GetOwningPawn()))
+	{
+		DibujarTexto(FString::Printf(TEXT("BALA: %s"), *Personaje->GetNombreBalaActual()),
+			30.0f, 175.0f, FLinearColor(0.5f, 0.85f, 1.0f), Grande, 1.5f);
+	}
+
 	// Mensaje de inicio
 	if (Partida->GetTiempoPartida() < 5.0f && !bEstaApuntando)
 	{
@@ -100,11 +108,19 @@ void AMiHUD::DibujarInfoPartida(UPartidaSubsystem* Partida)
 	}
 	else if (const APlayerController* PC = GetOwningPlayerController())
 	{
-		const bool bBalaEnVuelo = PC->GetViewTarget() && PC->GetViewTarget() != PC->GetPawn()
-			&& PC->GetViewTarget()->GetClass()->GetName().Contains(TEXT("Proyectil"));
-		Ayuda = bBalaEnVuelo
-			? TEXT("Raton: mirar alrededor   |   R: reiniciar")
-			: TEXT("WASD: moverse por el anillo   |   Clic derecho: apuntar   |   R: reiniciar   |   P: pausa");
+		if (const AProyectil* Bala = Cast<AProyectil>(PC->GetViewTarget()))
+		{
+			Ayuda = TEXT("Raton: mirar alrededor   |   R: reiniciar");
+			const FString Extra = Bala->GetAyudaExtra();
+			if (!Extra.IsEmpty())
+			{
+				Ayuda += TEXT("   |   ") + Extra;
+			}
+		}
+		else
+		{
+			Ayuda = TEXT("WASD: moverse por el anillo   |   Clic derecho: apuntar   |   1/2/3: tipo de bala   |   R: reiniciar   |   P: pausa");
+		}
 	}
 
 	DibujarTexto(Ayuda, W * 0.5f, H - 60.0f, FLinearColor(1.0f, 1.0f, 1.0f, 0.9f), Mediana, 1.4f, true);

@@ -79,6 +79,43 @@ void AProyectil::BeginPlay()
 
 	UltimaPosicion = GetActorLocation();
 	DistanciaRecorrida = 0.0f;
+
+	ActivarCamaraLenta();
+}
+
+void AProyectil::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (bCamaraLentaActiva && EndPlayReason == EEndPlayReason::Destroyed)
+	{
+		DesactivarCamaraLenta(true);
+	}
+
+	Super::EndPlay(EndPlayReason);
+}
+
+void AProyectil::ActivarCamaraLenta()
+{
+	if (!bCamaraLentaEnVuelo)
+	{
+		return;
+	}
+
+	const float Velocidad = FMath::Clamp(VelocidadMundoEnVuelo, 0.01f, 1.0f);
+	UGameplayStatics::SetGlobalTimeDilation(GetWorld(), Velocidad);
+	CustomTimeDilation = 1.0f / Velocidad;
+	bCamaraLentaActiva = true;
+}
+
+void AProyectil::DesactivarCamaraLenta(bool bRestaurarMundo)
+{
+	CustomTimeDilation = 1.0f;
+
+	if (bRestaurarMundo && bCamaraLentaActiva)
+	{
+		UGameplayStatics::SetGlobalTimeDilation(GetWorld(), 1.0f);
+	}
+
+	bCamaraLentaActiva = false;
 }
 
 void AProyectil::Tick(float DeltaTime)
@@ -156,17 +193,24 @@ void AProyectil::AlImpactar(UPrimitiveComponent* HitComp, AActor* OtherActor, UP
 		}
 		else
 		{
-			// Ultimo enemigo: la camara se aleja un poco para ver el impacto final
-			bTerminada = true;
-			MovimientoProyectil->StopMovementImmediately();
-			BrazoCamara->TargetArmLength = 320.0f;
-			BrazoCamara->SocketOffset = FVector(0.0f, 0.0f, 60.0f);
+			TerminarConExito();
 		}
 	}
-	else
+	else if (!ManejarChoqueEscenario(Hit))
 	{
 		Fallar(TEXT("La bala ha chocado contra el escenario"));
 	}
+}
+
+void AProyectil::TerminarConExito()
+{
+	DesactivarCamaraLenta(false);
+
+	// Ultimo enemigo: la camara se aleja un poco para ver el impacto final
+	bTerminada = true;
+	MovimientoProyectil->StopMovementImmediately();
+	BrazoCamara->TargetArmLength = 320.0f;
+	BrazoCamara->SocketOffset = FVector(0.0f, 0.0f, 60.0f);
 }
 
 void AProyectil::Fallar(const FString& Motivo)
@@ -175,6 +219,7 @@ void AProyectil::Fallar(const FString& Motivo)
 
 	bTerminada = true;
 	MovimientoProyectil->StopMovementImmediately();
+	DesactivarCamaraLenta(true);
 
 	if (UPartidaSubsystem* Partida = GetWorld()->GetSubsystem<UPartidaSubsystem>())
 	{
@@ -188,6 +233,7 @@ void AProyectil::IniciarModoRedireccion()
 	TiempoRestante = DuracionApuntado;
 
 	MovimientoProyectil->StopMovementImmediately();
+	DesactivarCamaraLenta(false);
 
 	CuerpoBala->SetVisibility(false);
 	PuntaBala->SetVisibility(false);
@@ -215,6 +261,7 @@ void AProyectil::ConfirmarRedireccion()
 	bEnModoRedireccion = false;
 
 	UGameplayStatics::SetGlobalTimeDilation(GetWorld(), 1.0f);
+	ActivarCamaraLenta();
 
 	APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	if (PC)

@@ -1,4 +1,3 @@
-
 #include "MenuPrincipal.h"
 
 #include "Components/Button.h"
@@ -17,9 +16,8 @@
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/PackageName.h"
 
-// ======================================
+
 // ACTOR DEL MENU
-// ======================================
 
 AMenuPrincipal::AMenuPrincipal()
 {
@@ -95,7 +93,7 @@ void UMenuPrincipalWidget::NativeOnInitialized()
         this, &UMenuPrincipalWidget::MostrarPrincipal);
 
     BTN_VolverNiveles->OnClicked.AddDynamic(
-        this, &UMenuPrincipalWidget::MostrarPrincipal);
+        this, &UMenuPrincipalWidget::MostrarPrincipal);;
 
     BTN_Resolucion->OnClicked.AddDynamic(
         this, &UMenuPrincipalWidget::CambiarResolucion);
@@ -430,7 +428,9 @@ void UMenuPrincipalWidget::AbrirRuta(const FString& Ruta)
 {
     if (!FPackageName::DoesPackageExist(Ruta))
     {
-        UE_LOG(LogTemp, Warning, TEXT("MenuPrincipal: no existe el nivel %s"), *Ruta);
+        UE_LOG(LogTemp, Warning,
+            TEXT("MenuPrincipal: no existe el nivel %s"), *Ruta);
+
         return;
     }
 
@@ -446,18 +446,18 @@ void UMenuPrincipalWidget::AbrirRuta(const FString& Ruta)
     );
 }
 
-// JUGAR: entra directamente al nivel jugable (o al selector si no hay ninguno configurado)
+
+// JUGAR - ABRIR SELECTOR DE NIVELES 3D
+
+
 void UMenuPrincipalWidget::Jugar()
 {
-    if (!RutaJugar.IsEmpty() && FPackageName::DoesPackageExist(RutaJugar))
-    {
-        AbrirRuta(RutaJugar);
-    }
-    else
-    {
-        MostrarNiveles();
-    }
+    AbrirRuta(TEXT("/Game/Scenes/Lvl_Selector"));
 }
+
+
+// BOTONES DE NIVELES
+
 
 void UMenuPrincipalWidget::Nivel1() { AbrirNivel(1); }
 void UMenuPrincipalWidget::Nivel2() { AbrirNivel(2); }

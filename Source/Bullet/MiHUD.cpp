@@ -77,6 +77,9 @@ void AMiHUD::DibujarInfoPartida(UPartidaSubsystem* Partida)
 		*UPartidaSubsystem::FormatearTiempo(Partida->GetTiempoPartida())),
 		30.0f, 75.0f, FLinearColor::White, Grande, 1.5f);
 
+	DibujarTexto(FString::Printf(TEXT("INTENTO: %d"), Partida->GetIntentoActual()),
+		30.0f, 125.0f, FLinearColor(1.0f, 0.85f, 0.4f), Grande, 1.5f);
+
 	// Mensaje de inicio
 	if (Partida->GetTiempoPartida() < 5.0f && !bEstaApuntando)
 	{

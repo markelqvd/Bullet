@@ -1,9 +1,11 @@
 #include "PartidaSubsystem.h"
 
 #include "PantallaWidget.h"
+#include "RegistroIntentosSubsystem.h"
 #include "EnemigoPatrulla.h"
 
 #include "Engine/World.h"
+#include "Engine/GameInstance.h"
 #include "EngineUtils.h"
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInterface.h"
@@ -21,6 +23,19 @@ namespace
 
 	// Mapa del menu principal
 	const TCHAR* RutaMenu = TEXT("/Game/Scenes/Menu");
+
+	const int32 PuntosPorEnemigo = 1000;
+	const int32 PuntosPorSegundoAhorrado = 100;
+	const float TiempoReferenciaBase = 20.0f;
+	const float TiempoReferenciaPorEnemigo = 10.0f;
+
+	float CalcularMultiplicador(int32 Intentos)
+	{
+		if (Intentos <= 1) return 2.0f;
+		if (Intentos == 2) return 1.5f;
+		if (Intentos == 3) return 1.25f;
+		return 1.0f;
+	}
 }
 
 bool UPartidaSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
@@ -37,15 +52,16 @@ void UPartidaSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
 
-	BuscarEnemigos();
-	if (Enemigos.Num() > 0)
-	{
-		Estado = EEstadoPartida::Jugando;
-	}
-
 	if (GConfig)
 	{
 		GConfig->GetFloat(SeccionRecords, *GetClaveRecord(), MejorTiempo, GGameUserSettingsIni);
+		GConfig->GetInt(SeccionRecords, *(GetClaveRecord() + TEXT("_Puntos")), MejorPuntuacion, GGameUserSettingsIni);
+	}
+
+	BuscarEnemigos();
+	if (Enemigos.Num() > 0)
+	{
+		EmpezarPartida();
 	}
 
 	UE_LOG(LogTemp, Log, TEXT("Partida: %d enemigos encontrados"), Enemigos.Num());
@@ -206,6 +222,8 @@ bool UPartidaSubsystem::EliminarEnemigo(AActor* Enemigo, const FVector& Direccio
 				GConfig->Flush(false, GGameUserSettingsIni);
 			}
 		}
+
+		CalcularPuntuacion();
 	}
 
 	return bQuedan;
@@ -252,7 +270,7 @@ void UPartidaSubsystem::Tick(float DeltaTime)
 
 		if (Estado == EEstadoPartida::Inactiva && Enemigos.Num() > 0)
 		{
-			Estado = EEstadoPartida::Jugando;
+			EmpezarPartida();
 		}
 	}
 
@@ -340,12 +358,19 @@ void UPartidaSubsystem::MostrarPantallaFinal()
 		Lineas.Add(bNuevoRecord
 			? TEXT("¡NUEVO RECORD!")
 			: FString::Printf(TEXT("Mejor tiempo: %s"), *FormatearTiempo(MejorTiempo)));
+		Lineas.Add(FString::Printf(TEXT("Intentos: %d   (x%.2f)"), IntentoActual, MultiplicadorIntentos));
+		Lineas.Add(FString::Printf(TEXT("Enemigos: %d  +  Rapidez: %d"), PuntosEnemigos, PuntosTiempo));
+		Lineas.Add(FString::Printf(TEXT("PUNTUACION: %d   -   RANGO %s"), Puntuacion, *Rango));
+		Lineas.Add(bNuevaMejorPuntuacion
+			? TEXT("¡NUEVA MEJOR PUNTUACION!")
+			: FString::Printf(TEXT("Mejor puntuacion: %d"), MejorPuntuacion));
 	}
 	else
 	{
 		Titulo = TEXT("HAS FALLADO");
 		Color = FLinearColor(1.0f, 0.25f, 0.2f);
 		Lineas.Add(MotivoDerrota);
+		Lineas.Add(FString::Printf(TEXT("Intento: %d"), IntentoActual));
 		Lineas.Add(FString::Printf(TEXT("Enemigos eliminados: %d / %d"), Eliminados, Total));
 		Lineas.Add(FString::Printf(TEXT("Tiempo: %s"), *FormatearTiempo(TiempoPartida)));
 		if (MejorTiempo > 0.0f)
@@ -388,6 +413,7 @@ void UPartidaSubsystem::MostrarPausa()
 {
 	UPantallaWidget* Pantalla = CrearPantalla(TEXT("PAUSA"), FLinearColor::White,
 		{
+			FString::Printf(TEXT("Intento: %d"), IntentoActual),
 			FString::Printf(TEXT("Enemigos restantes: %d / %d"), GetEnemigosVivos(), GetEnemigosTotales()),
 			FString::Printf(TEXT("Tiempo: %s"), *FormatearTiempo(TiempoPartida))
 		},
@@ -465,9 +491,76 @@ void UPartidaSubsystem::Reiniciar()
 
 void UPartidaSubsystem::IrAlMenu()
 {
+	if (URegistroIntentosSubsystem* Registro = GetRegistroIntentos())
+	{
+		Registro->ReiniciarIntentos(GetClaveRecord());
+	}
+
 	QuitarPantalla();
 	bEnPausa = false;
 	UGameplayStatics::SetGamePaused(this, false);
 	UGameplayStatics::SetGlobalTimeDilation(this, 1.0f);
 	UGameplayStatics::OpenLevel(this, FName(RutaMenu));
+}
+
+// ======================================
+// INTENTOS Y PUNTUACION
+// ======================================
+
+URegistroIntentosSubsystem* UPartidaSubsystem::GetRegistroIntentos() const
+{
+	const UWorld* Mundo = GetWorld();
+	UGameInstance* Instancia = Mundo ? Mundo->GetGameInstance() : nullptr;
+	return Instancia ? Instancia->GetSubsystem<URegistroIntentosSubsystem>() : nullptr;
+}
+
+void UPartidaSubsystem::EmpezarPartida()
+{
+	if (Estado != EEstadoPartida::Inactiva)
+	{
+		return;
+	}
+
+	Estado = EEstadoPartida::Jugando;
+
+	URegistroIntentosSubsystem* Registro = GetRegistroIntentos();
+	IntentoActual = Registro ? Registro->SumarIntento(GetClaveRecord()) : 1;
+}
+
+void UPartidaSubsystem::CalcularPuntuacion()
+{
+	const int32 Total = GetEnemigosTotales();
+	const float TiempoReferencia = TiempoReferenciaBase + TiempoReferenciaPorEnemigo * Total;
+
+	PuntosEnemigos = PuntosPorEnemigo * Total;
+	PuntosTiempo = FMath::RoundToInt(FMath::Max(0.0f, TiempoReferencia - TiempoPartida) * PuntosPorSegundoAhorrado);
+	MultiplicadorIntentos = CalcularMultiplicador(IntentoActual);
+	Puntuacion = FMath::RoundToInt((PuntosEnemigos + PuntosTiempo) * MultiplicadorIntentos);
+
+	const float PuntuacionMaxima = (PuntosEnemigos + TiempoReferencia * PuntosPorSegundoAhorrado) * CalcularMultiplicador(1);
+	const float Proporcion = PuntuacionMaxima > 0.0f ? Puntuacion / PuntuacionMaxima : 0.0f;
+
+	if (Proporcion >= 0.8f)      Rango = TEXT("S");
+	else if (Proporcion >= 0.6f) Rango = TEXT("A");
+	else if (Proporcion >= 0.4f) Rango = TEXT("B");
+	else                         Rango = TEXT("C");
+
+	bNuevaMejorPuntuacion = Puntuacion > MejorPuntuacion;
+	if (bNuevaMejorPuntuacion)
+	{
+		MejorPuntuacion = Puntuacion;
+		if (GConfig)
+		{
+			GConfig->SetInt(SeccionRecords, *(GetClaveRecord() + TEXT("_Puntos")), MejorPuntuacion, GGameUserSettingsIni);
+			GConfig->Flush(false, GGameUserSettingsIni);
+		}
+	}
+
+	if (URegistroIntentosSubsystem* Registro = GetRegistroIntentos())
+	{
+		Registro->ReiniciarIntentos(GetClaveRecord());
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("Partida: puntuacion %d (rango %s, intento %d, tiempo %.2f)"),
+		Puntuacion, *Rango, IntentoActual, TiempoPartida);
 }

@@ -5,6 +5,7 @@
 #include "PartidaSubsystem.generated.h"
 
 class UPantallaWidget;
+class URegistroIntentosSubsystem;
 
 UENUM()
 enum class EEstadoPartida : uint8
@@ -49,6 +50,9 @@ public:
 	void GetListaEnemigosVivos(TArray<AActor*>& Salida) const;
 
 	float GetTiempoPartida() const { return TiempoPartida; }
+	int32 GetIntentoActual() const { return IntentoActual; }
+	int32 GetPuntuacion() const { return Puntuacion; }
+	const FString& GetRango() const { return Rango; }
 
 	void NotificarDisparo();
 
@@ -73,6 +77,9 @@ private:
 	};
 
 	void BuscarEnemigos();
+	void EmpezarPartida();
+	void CalcularPuntuacion();
+	URegistroIntentosSubsystem* GetRegistroIntentos() const;
 	void MostrarPantallaFinal();
 	void MostrarPausa();
 	void QuitarPausa();
@@ -95,6 +102,15 @@ private:
 	float RetardoPantallaFinal = -1.0f;
 	float MejorTiempo = -1.0f;
 	FString MotivoDerrota;
+
+	int32 IntentoActual = 0;
+	int32 PuntosEnemigos = 0;
+	int32 PuntosTiempo = 0;
+	float MultiplicadorIntentos = 1.0f;
+	int32 Puntuacion = 0;
+	int32 MejorPuntuacion = 0;
+	bool bNuevaMejorPuntuacion = false;
+	FString Rango;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UPantallaWidget> PantallaActual;

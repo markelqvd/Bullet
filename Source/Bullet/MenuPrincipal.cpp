@@ -52,7 +52,8 @@ void AMenuPrincipal::BeginPlay()
 
     MenuWidget->Configurar(
         CarpetaNiveles,
-        MaxNiveles
+        MaxNiveles,
+        NivelJugar
     );
 
     MenuWidget->AddToViewport(100);
@@ -82,7 +83,7 @@ void UMenuPrincipalWidget::NativeOnInitialized()
     Super::NativeOnInitialized();
 
     BTN_Jugar->OnClicked.AddDynamic(
-        this, &UMenuPrincipalWidget::MostrarNiveles);
+        this, &UMenuPrincipalWidget::Jugar);
 
     BTN_Ajustes->OnClicked.AddDynamic(
         this, &UMenuPrincipalWidget::MostrarAjustes);
@@ -157,9 +158,11 @@ void UMenuPrincipalWidget::NativeOnInitialized()
 
 void UMenuPrincipalWidget::Configurar(
     const FString& Carpeta,
-    int32 Maximo)
+    int32 Maximo,
+    const FString& NivelJugar)
 {
     CarpetaNiveles = Carpeta;
+    RutaJugar = NivelJugar;
     MaxNiveles = FMath::Clamp(Maximo, 1, 10);
 
     CargarAjustes();
@@ -420,8 +423,14 @@ void UMenuPrincipalWidget::AbrirNivel(int32 Nivel)
         Nivel
     );
 
-    if (!FPackageName::DoesPackageExist(RutaNivel))
+    AbrirRuta(RutaNivel);
+}
+
+void UMenuPrincipalWidget::AbrirRuta(const FString& Ruta)
+{
+    if (!FPackageName::DoesPackageExist(Ruta))
     {
+        UE_LOG(LogTemp, Warning, TEXT("MenuPrincipal: no existe el nivel %s"), *Ruta);
         return;
     }
 
@@ -433,8 +442,21 @@ void UMenuPrincipalWidget::AbrirNivel(int32 Nivel)
 
     UGameplayStatics::OpenLevel(
         this,
-        FName(*RutaNivel)
+        FName(*Ruta)
     );
+}
+
+// JUGAR: entra directamente al nivel jugable (o al selector si no hay ninguno configurado)
+void UMenuPrincipalWidget::Jugar()
+{
+    if (!RutaJugar.IsEmpty() && FPackageName::DoesPackageExist(RutaJugar))
+    {
+        AbrirRuta(RutaJugar);
+    }
+    else
+    {
+        MostrarNiveles();
+    }
 }
 
 void UMenuPrincipalWidget::Nivel1() { AbrirNivel(1); }

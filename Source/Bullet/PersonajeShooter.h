@@ -31,4 +31,11 @@ public:
 	void IniciarApuntado();
 	void DetenerApuntado();
 	void Disparar();
+
+private:
+	void PulsarPausa();
+	void PulsarReiniciar();
+	void BloquearMovimiento(bool bBloquear);
+
+	bool bMovimientoBloqueado = false;
 };

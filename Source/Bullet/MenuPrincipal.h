@@ -19,7 +19,7 @@ class BULLET_API UMenuPrincipalWidget : public UUserWidget
     GENERATED_BODY()
 
 public:
-    void Configurar(const FString& Carpeta, int32 Maximo);
+    void Configurar(const FString& Carpeta, int32 Maximo, const FString& NivelJugar);
 
 protected:
     virtual void NativeOnInitialized() override;
@@ -114,6 +114,7 @@ private:
 
     FString CarpetaNiveles = TEXT("/Game/Scenes");
     int32 MaxNiveles = 10;
+    FString RutaJugar;
 
     float Volumen = 1.0f;
     bool bPantallaCompleta = false;
@@ -130,6 +131,10 @@ private:
     void ActualizarTextos();
     void ActualizarNiveles();
     void AbrirNivel(int32 Nivel);
+    void AbrirRuta(const FString& Ruta);
+
+    UFUNCTION()
+    void Jugar();
 
     UFUNCTION()
     void MostrarPrincipal();
@@ -213,6 +218,11 @@ protected:
     UPROPERTY(EditAnywhere, Category = "Menu",
         meta = (ClampMin = "1", ClampMax = "10"))
     int32 MaxNiveles = 10;
+
+    // Nivel que abre directamente el boton JUGAR.
+    // Si se deja vacio, JUGAR muestra el selector de niveles.
+    UPROPERTY(EditAnywhere, Category = "Menu")
+    FString NivelJugar = TEXT("/Game/Scenes/Level2");
 
 private:
 

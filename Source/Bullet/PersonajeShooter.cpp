@@ -1,6 +1,8 @@
 #include "PersonajeShooter.h"
 #include "Proyectil.h"
 #include "MiHUD.h"
+#include "PartidaSubsystem.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
 #include "Components/InputComponent.h"
@@ -32,13 +34,59 @@ void APersonajeShooter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 	PlayerInputComponent->BindKey(EKeys::RightMouseButton, IE_Pressed, this, &APersonajeShooter::IniciarApuntado);
 	PlayerInputComponent->BindKey(EKeys::RightMouseButton, IE_Released, this, &APersonajeShooter::DetenerApuntado);
 	PlayerInputComponent->BindKey(EKeys::LeftMouseButton, IE_Pressed, this, &APersonajeShooter::Disparar);
+
+	// Pausa (P o Esc; en el editor Esc cierra el PIE, usa P) y reinicio rapido (R)
+	PlayerInputComponent->BindKey(EKeys::P, IE_Pressed, this, &APersonajeShooter::PulsarPausa).bExecuteWhenPaused = true;
+	PlayerInputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &APersonajeShooter::PulsarPausa).bExecuteWhenPaused = true;
+	PlayerInputComponent->BindKey(EKeys::R, IE_Pressed, this, &APersonajeShooter::PulsarReiniciar);
+}
+
+void APersonajeShooter::PulsarPausa()
+{
+	if (UPartidaSubsystem* Partida = GetWorld()->GetSubsystem<UPartidaSubsystem>())
+	{
+		Partida->AlternarPausa();
+	}
+}
+
+void APersonajeShooter::PulsarReiniciar()
+{
+	UPartidaSubsystem* Partida = GetWorld()->GetSubsystem<UPartidaSubsystem>();
+	if (Partida && Partida->GetEstado() != EEstadoPartida::Inactiva)
+	{
+		Partida->Reiniciar();
+	}
+}
+
+void APersonajeShooter::BloquearMovimiento(bool bBloquear)
+{
+	if (bBloquear == bMovimientoBloqueado) return;
+
+	APlayerController* PC = Cast<APlayerController>(GetController());
+	if (!PC) return;
+
+	// SetIgnoreMoveInput funciona como contador: por eso guardamos el estado
+	PC->SetIgnoreMoveInput(bBloquear);
+	bMovimientoBloqueado = bBloquear;
+
+	if (bBloquear && GetCharacterMovement())
+	{
+		GetCharacterMovement()->StopMovementImmediately();
+	}
 }
 
 void APersonajeShooter::IniciarApuntado()
 {
 	if (bBalaDisparada) return;
 
+	UPartidaSubsystem* Partida = GetWorld()->GetSubsystem<UPartidaSubsystem>();
+	if (Partida && (Partida->GetEstado() == EEstadoPartida::Victoria || Partida->GetEstado() == EEstadoPartida::Derrota || Partida->EstaEnPausa()))
+	{
+		return;
+	}
+
 	bApuntando = true;
+	BloquearMovimiento(true);
 
 	TArray<UCameraComponent*> Camaras;
 	GetComponents<UCameraComponent>(Camaras);
@@ -73,6 +121,7 @@ void APersonajeShooter::DetenerApuntado()
 	if (bBalaDisparada) return;
 
 	bApuntando = false;
+	BloquearMovimiento(false);
 
 	if (CamaraPrimeraPersona)
 	{
@@ -145,5 +194,16 @@ void APersonajeShooter::Disparar()
 	{
 		PC->SetControlRotation(RotacionBala);
 		PC->SetViewTarget(Bala);
+
+		if (UPartidaSubsystem* Partida = GetWorld()->GetSubsystem<UPartidaSubsystem>())
+		{
+			Partida->NotificarDisparo();
+		}
+	}
+	else
+	{
+		// No se ha podido crear la bala: volver al estado normal
+		bBalaDisparada = false;
+		DetenerApuntado();
 	}
 }

@@ -160,62 +160,93 @@ void ACamaraArena::ActualizarCamara(ACharacter* Jugador, float DeltaSeconds)
     // Asignar esta camara como vista del jugador (una vez que ya tiene pawn)
     if (!bVistaAsignada)
     {
+        bPrimerFrame = true;
+        ColocarCamara(Jugador, PC, DeltaSeconds, false);
         PC->SetViewTarget(this);
         bVistaAsignada = true;
+        ModoVista = EModoVistaArena::Arena;
     }
 
-    // Apuntado: mientras el jugador apunta, la vista pasa a su camara de primera persona
-    // (libre, controlada con el raton). Al dejar de apuntar vuelve a esta camara.
-    // Mientras la bala esta en vuelo no se toca la vista.
+    // Modo que toca segun el estado del personaje.
+    // Se decide con nuestro propio estado y no con PC->GetViewTarget(), porque durante
+    // una transicion (blend) el view target "oficial" sigue siendo el antiguo.
+    EModoVistaArena ModoDeseado = EModoVistaArena::Arena;
     if (APersonajeShooter* Shooter = Cast<APersonajeShooter>(Jugador))
     {
-        if (Shooter->bApuntando)
+        if (Shooter->bBalaDisparada)
         {
-            if (PC->GetViewTarget() != Shooter)
-            {
-                PC->SetViewTarget(Shooter);
-            }
+            ModoDeseado = EModoVistaArena::Bala;
         }
-        else if (!Shooter->bBalaDisparada && PC->GetViewTarget() == Shooter)
+        else if (Shooter->bApuntando)
         {
-            PC->SetViewTarget(this);
-            bPrimerFrame = true;
+            ModoDeseado = EModoVistaArena::Apuntado;
         }
     }
 
-    // Si otra cosa tiene la vista (la bala o la camara de apuntado), no tocar nada
-    const bool bSomosLaVista = PC->GetViewTarget() == this;
+    if (ModoDeseado != ModoVista)
+    {
+        switch (ModoDeseado)
+        {
+        case EModoVistaArena::Apuntado:
+            PC->SetViewTargetWithBlend(Jugador, TransicionApuntado, VTBlend_Cubic);
+            break;
+
+        case EModoVistaArena::Arena:
+            // Colocar la camara en su sitio antes de volver a ella
+            bPrimerFrame = true;
+            ColocarCamara(Jugador, PC, DeltaSeconds, false);
+            PC->SetViewTargetWithBlend(this, TransicionArena, VTBlend_Cubic);
+            break;
+
+        case EModoVistaArena::Bala:
+            // El personaje ya ha pasado la vista a la bala al disparar
+            break;
+        }
+
+        ModoVista = ModoDeseado;
+    }
+
+    const bool bModoArena = ModoVista == EModoVistaArena::Arena;
 
     // Bloquear el "Look" normal del personaje mientras usamos esta camara
-    if (bSomosLaVista && !bLookBloqueado)
+    if (bModoArena && !bLookBloqueado)
     {
         PC->SetIgnoreLookInput(true);
         bLookBloqueado = true;
     }
-    else if (!bSomosLaVista && bLookBloqueado)
+    else if (!bModoArena && bLookBloqueado)
     {
         PC->SetIgnoreLookInput(false);
         bLookBloqueado = false;
     }
 
-    if (!bSomosLaVista) return;
+    if (bModoArena)
+    {
+        ColocarCamara(Jugador, PC, DeltaSeconds, true);
+    }
+}
 
+void ACamaraArena::ColocarCamara(ACharacter* Jugador, APlayerController* PC, float DeltaSeconds, bool bLeerRaton)
+{
     // ---------- Entrada de raton / mando ----------
-    float RatonX = 0.0f, RatonY = 0.0f;
-    PC->GetInputMouseDelta(RatonX, RatonY);
+    if (bLeerRaton && !PC->IsPaused())
+    {
+        float RatonX = 0.0f, RatonY = 0.0f;
+        PC->GetInputMouseDelta(RatonX, RatonY);
 
-    float StickX = 0.0f, StickY = 0.0f;
-    PC->GetInputAnalogStickState(EControllerAnalogStick::CAS_RightStick, StickX, StickY);
+        float StickX = 0.0f, StickY = 0.0f;
+        PC->GetInputAnalogStickState(EControllerAnalogStick::CAS_RightStick, StickX, StickY);
 
-    float EntradaX = RatonX * SensibilidadRaton + StickX * SensibilidadMando * DeltaSeconds;
-    float EntradaY = RatonY * SensibilidadRaton + StickY * SensibilidadMando * DeltaSeconds;
+        float EntradaX = RatonX * SensibilidadRaton + StickX * SensibilidadMando * DeltaSeconds;
+        float EntradaY = RatonY * SensibilidadRaton + StickY * SensibilidadMando * DeltaSeconds;
 
-    if (bInvertirX) EntradaX = -EntradaX;
-    if (bInvertirY) EntradaY = -EntradaY;
+        if (bInvertirX) EntradaX = -EntradaX;
+        if (bInvertirY) EntradaY = -EntradaY;
 
-    // El desvio se queda donde lo deje el jugador, dentro de los margenes
-    DesvioLateral = FMath::Clamp(DesvioLateral - EntradaX, -MargenLateral, MargenLateral);
-    DesvioVertical = FMath::Clamp(DesvioVertical + EntradaY, -MargenVertical, MargenVertical);
+        // El desvio se queda donde lo deje el jugador, dentro de los margenes
+        DesvioLateral = FMath::Clamp(DesvioLateral - EntradaX, -MargenLateral, MargenLateral);
+        DesvioVertical = FMath::Clamp(DesvioVertical + EntradaY, -MargenVertical, MargenVertical);
+    }
 
     // ---------- Posicion de la camara ----------
     const FVector Pivote = Jugador->GetActorLocation() + FVector(0, 0, AlturaPivoteJugador);
@@ -228,11 +259,17 @@ void ACamaraArena::ActualizarCamara(ACharacter* Jugador, float DeltaSeconds)
     Direccion = Direccion.RotateAngleAxis(DesvioLateral, FVector::UpVector);
 
     const float Inclinacion = FMath::DegreesToRadians(
-        FMath::Clamp(InclinacionBase + DesvioVertical, 2.0f, 85.0f));
+        FMath::Clamp(InclinacionBase + DesvioVertical, -5.0f, 80.0f));
 
-    const FVector PosObjetivo = Pivote
-        + Direccion * DistanciaAlJugador * FMath::Cos(Inclinacion)
-        + FVector::UpVector * DistanciaAlJugador * FMath::Sin(Inclinacion);
+    // Detras del personaje (en la linea centro -> personaje) y un poco por encima
+    FVector PosObjetivo = Pivote
+        + Direccion * DistanciaDetras * FMath::Cos(Inclinacion)
+        + FVector::UpVector * DistanciaDetras * FMath::Sin(Inclinacion);
+
+    // Desplazar al lado para que el personaje no tape el centro (vista sobre el hombro)
+    const FVector Adelante = -Direccion;
+    const FVector Derecha = FVector::CrossProduct(FVector::UpVector, Adelante).GetSafeNormal();
+    PosObjetivo += Derecha * DesplazamientoHombro;
 
     FVector NuevaPos = PosObjetivo;
     if (!bPrimerFrame && Suavizado > 0.0f)
@@ -241,13 +278,15 @@ void ACamaraArena::ActualizarCamara(ACharacter* Jugador, float DeltaSeconds)
     }
     bPrimerFrame = false;
 
-    // Mirar siempre al centro
+    // Mirar siempre hacia el centro (un poco hacia abajo)
     const FVector PuntoMira = Centro + FVector(0, 0, AlturaPuntoMira);
-    const FRotator NuevaRot = (PuntoMira - NuevaPos).Rotation();
+    FRotator NuevaRot = (PuntoMira - NuevaPos).Rotation();
+    NuevaRot.Pitch -= InclinacionMirada;
 
     SetActorLocationAndRotation(NuevaPos, NuevaRot);
 
     // El movimiento WASD del personaje es relativo a esta camara
-    // (W = hacia el centro, A/D = rodear el circulo)
+    // (W = hacia el centro, A/D = rodear el circulo).
+    // Al empezar a apuntar, la primera persona sale mirando hacia el centro.
     PC->SetControlRotation(FRotator(0.0f, NuevaRot.Yaw, 0.0f));
 }

@@ -27,6 +27,11 @@ public:
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent,
 		class AController* EventInstigator, AActor* DamageCauser) override;
 
+	// Lo llama la bala al impactar: muere y sale despedido en la direccion de la bala
+	void RecibirImpactoBala(const FVector& Direccion);
+
+	bool EstaMuerto() const { return Vida <= 0.0f; }
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -39,6 +44,10 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Patrulla")
 	float RadioLlegada = 50.0f;
 
+	// Si esta desactivado el enemigo solo patrulla (no ve ni persigue al jugador)
+	UPROPERTY(EditAnywhere, Category = "Vision")
+	bool bDetectarJugador = false;
+
 	UPROPERTY(EditAnywhere, Category = "Vision", meta = (ClampMin = "0"))
 	float DistanciaVision = 1500.0f;
 
@@ -46,7 +55,7 @@ protected:
 	float AnguloVision = 35.0f;
 
 	UPROPERTY(EditAnywhere, Category = "Vision")
-	bool bMostrarDebugVision = true;
+	bool bMostrarDebugVision = false;
 
 	UPROPERTY(VisibleInstanceOnly, Category = "Vision")
 	bool bVeJugador = false;
@@ -101,6 +110,10 @@ protected:
 
 	UPROPERTY(VisibleInstanceOnly, Category = "Combate")
 	float Vida = 100.0f;
+
+	// Fuerza con la que sale despedido al recibir la bala
+	UPROPERTY(EditAnywhere, Category = "Combate")
+	float ImpulsoMuerte = 1500.0f;
 
 	UPROPERTY(VisibleInstanceOnly, Category = "Deteccion")
 	EEstadoEnemigo EstadoActual = EEstadoEnemigo::Buscando;

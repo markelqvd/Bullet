@@ -1,5 +1,6 @@
 #include "Proyectil.h"
 #include "MiHUD.h"
+#include "PartidaSubsystem.h"
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -75,6 +76,9 @@ void AProyectil::BeginPlay()
 	MovimientoProyectil->InitialSpeed = VelocidadBala;
 	MovimientoProyectil->MaxSpeed = VelocidadBala;
 	MovimientoProyectil->Velocity = GetActorForwardVector() * VelocidadBala;
+
+	UltimaPosicion = GetActorLocation();
+	DistanciaRecorrida = 0.0f;
 }
 
 void AProyectil::Tick(float DeltaTime)
@@ -87,6 +91,18 @@ void AProyectil::Tick(float DeltaTime)
 	if (BrazoCamara)
 	{
 		BrazoCamara->SetWorldRotation(PC->GetControlRotation());
+	}
+
+	// Bala perdida: ha recorrido demasiado sin dar a ningun enemigo
+	if (!bEnModoRedireccion && !bTerminada)
+	{
+		DistanciaRecorrida += FVector::Dist(GetActorLocation(), UltimaPosicion);
+		UltimaPosicion = GetActorLocation();
+
+		if (DistanciaRecorrida > DistanciaMaxima)
+		{
+			Fallar(TEXT("La bala se ha perdido sin alcanzar a nadie"));
+		}
 	}
 
 	if (bEnModoRedireccion)
@@ -109,33 +125,67 @@ void AProyectil::Tick(float DeltaTime)
 
 void AProyectil::AlImpactar(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
-	if (!OtherActor || OtherActor == this || OtherActor == GetOwner() || bEnModoRedireccion) return;
-
+	if (bTerminada || bEnModoRedireccion) return;
+	if (!OtherActor || OtherActor == this || OtherActor == GetOwner()) return;
 	if (EnemigosImpactados.Contains(OtherActor)) return;
 
-	bool bEsEnemigo = OtherActor->IsA(APawn::StaticClass()) ||
-		OtherActor->GetClass()->GetName().Contains(TEXT("Enemigo")) ||
-		OtherActor->ActorHasTag(TEXT("Enemigo"));
+	UPartidaSubsystem* Partida = GetWorld()->GetSubsystem<UPartidaSubsystem>();
 
-	if (bEsEnemigo)
+	if (UPartidaSubsystem::EsActorEnemigo(OtherActor))
 	{
-		IniciarModoRedireccion(OtherActor);
+		EnemigosImpactados.Add(OtherActor);
+
+		// Que el cuerpo del enemigo no frene la bala al volver a dispararla
+		Colision->IgnoreActorWhenMoving(OtherActor, true);
+
+		const FVector Direccion = GetActorForwardVector();
+
+		bool bQuedanEnemigos = true;
+		if (Partida)
+		{
+			bQuedanEnemigos = Partida->EliminarEnemigo(OtherActor, Direccion);
+		}
+		else
+		{
+			OtherActor->Destroy();
+		}
+
+		if (bQuedanEnemigos)
+		{
+			IniciarModoRedireccion();
+		}
+		else
+		{
+			// Ultimo enemigo: la camara se aleja un poco para ver el impacto final
+			bTerminada = true;
+			MovimientoProyectil->StopMovementImmediately();
+			BrazoCamara->TargetArmLength = 320.0f;
+			BrazoCamara->SocketOffset = FVector(0.0f, 0.0f, 60.0f);
+		}
 	}
 	else
 	{
-		MovimientoProyectil->StopMovementImmediately();
+		Fallar(TEXT("La bala ha chocado contra el escenario"));
 	}
 }
 
-void AProyectil::IniciarModoRedireccion(AActor* Enemigo)
+void AProyectil::Fallar(const FString& Motivo)
+{
+	if (bTerminada) return;
+
+	bTerminada = true;
+	MovimientoProyectil->StopMovementImmediately();
+
+	if (UPartidaSubsystem* Partida = GetWorld()->GetSubsystem<UPartidaSubsystem>())
+	{
+		Partida->NotificarFallo(Motivo);
+	}
+}
+
+void AProyectil::IniciarModoRedireccion()
 {
 	bEnModoRedireccion = true;
 	TiempoRestante = DuracionApuntado;
-
-	if (Enemigo)
-	{
-		Enemigo->Destroy();
-	}
 
 	MovimientoProyectil->StopMovementImmediately();
 
@@ -183,6 +233,7 @@ void AProyectil::ConfirmarRedireccion()
 		FCollisionQueryParams Params;
 		Params.AddIgnoredActor(this);
 		if (GetOwner()) Params.AddIgnoredActor(GetOwner());
+		Params.AddIgnoredActors(EnemigosImpactados);
 
 		bool bHit = GetWorld()->LineTraceSingleByChannel(Impacto, InicioRayo, FinRayo, ECC_Visibility, Params);
 		FVector PuntoObjetivo = bHit ? Impacto.ImpactPoint : FinRayo;
@@ -198,6 +249,9 @@ void AProyectil::ConfirmarRedireccion()
 
 	CuerpoBala->SetVisibility(true);
 	PuntaBala->SetVisibility(true);
+
+	DistanciaRecorrida = 0.0f;
+	UltimaPosicion = GetActorLocation();
 
 	BrazoCamara->TargetArmLength = 130.0f;
 	BrazoCamara->SocketOffset = FVector(0.0f, 0.0f, 22.0f);

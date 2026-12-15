@@ -7,6 +7,7 @@
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "DrawDebugHelpers.h"
+#include "Components/SkeletalMeshComponent.h"
 
 AEnemigoPatrulla::AEnemigoPatrulla()
 {
@@ -37,6 +38,11 @@ void AEnemigoPatrulla::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 
 	if (Vida <= 0.0f)
+	{
+		return;
+	}
+
+	if (!bDetectarJugador)
 	{
 		return;
 	}
@@ -251,6 +257,28 @@ float AEnemigoPatrulla::TakeDamage(float DamageAmount, FDamageEvent const& Damag
 	return DanoAplicado;
 }
 
+void AEnemigoPatrulla::RecibirImpactoBala(const FVector& Direccion)
+{
+	if (Vida <= 0.0f)
+	{
+		return;
+	}
+
+	Vida = 0.0f;
+	Morir();
+
+	USkeletalMeshComponent* Malla = GetMesh();
+	if (Malla && Malla->IsSimulatingPhysics())
+	{
+		Malla->AddImpulse(Direccion.GetSafeNormal() * ImpulsoMuerte, NAME_None, true);
+	}
+	else
+	{
+		// Sin Physics Asset no hay ragdoll: lo ocultamos
+		SetActorHiddenInGame(true);
+	}
+}
+
 void AEnemigoPatrulla::Morir()
 {
 	GetWorldTimerManager().ClearTimer(TemporizadorEspera);
@@ -304,7 +332,7 @@ void AEnemigoPatrulla::CambiarEstado(EEstadoEnemigo Nuevo)
 		break;
 	}
 
-	AvisoPatrulla(FString::Printf(TEXT("Nuevo estado: %s"), *UEnum::GetValueAsString(EstadoActual)));
+	UE_LOG(LogTemp, Verbose, TEXT("[Patrulla] %s: nuevo estado %s"), *GetActorNameOrLabel(), *UEnum::GetValueAsString(EstadoActual));
 }
 
 void AEnemigoPatrulla::ActualizarSospecha(float DeltaTime)

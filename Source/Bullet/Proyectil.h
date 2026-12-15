@@ -43,7 +43,11 @@ public:
 	UProjectileMovementComponent* MovimientoProyectil;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ajustes")
-	float VelocidadBala = 700.0f;
+	float VelocidadBala = 1100.0f;
+
+	// Si la bala recorre esta distancia sin dar a nadie, se considera perdida
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ajustes")
+	float DistanciaMaxima = 15000.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ajustes")
 	float DuracionApuntado = 4.0f;
@@ -51,13 +55,19 @@ public:
 	UFUNCTION()
 	void AlImpactar(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 
+	bool EstaRedirigiendo() const { return bEnModoRedireccion; }
+
 private:
 	bool bEnModoRedireccion = false;
+	bool bTerminada = false;
 	float TiempoRestante = 0.0f;
+	float DistanciaRecorrida = 0.0f;
+	FVector UltimaPosicion = FVector::ZeroVector;
 
 	UPROPERTY()
 	TArray<AActor*> EnemigosImpactados;
 
-	void IniciarModoRedireccion(AActor* Enemigo);
+	void IniciarModoRedireccion();
 	void ConfirmarRedireccion();
+	void Fallar(const FString& Motivo);
 };

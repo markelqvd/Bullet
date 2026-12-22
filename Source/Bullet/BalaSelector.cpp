@@ -8,6 +8,41 @@
 #include "Kismet/GameplayStatics.h"
 #include "Math/UnrealMathUtility.h"
 
+namespace
+{
+    // Grados por segundo que gira la bala hacia el raton
+    constexpr float VelocidadGiro = 720.0f;
+
+    // Direccion en el plano del suelo desde un punto hasta el puntero del raton
+    bool DireccionAlRaton(const APlayerController* Jugador, const FVector& Desde, FVector& Salida)
+    {
+        FVector Origen, Rayo;
+
+        if (!Jugador->DeprojectMousePositionToWorld(Origen, Rayo) || FMath::IsNearlyZero(Rayo.Z))
+        {
+            return false;
+        }
+
+        const double Distancia = (Desde.Z - Origen.Z) / Rayo.Z;
+        if (Distancia <= 0.0)
+        {
+            return false;
+        }
+
+        FVector Hacia = Origen + Rayo * Distancia - Desde;
+        Hacia.Z = 0.0;
+
+        // Muy cerca del puntero: seguir recto
+        if (Hacia.SizeSquared() < FMath::Square(10.0))
+        {
+            return false;
+        }
+
+        Salida = Hacia.GetSafeNormal();
+        return true;
+    }
+}
+
 // CONSTRUCTOR
 
 ABalaSelector::ABalaSelector()
@@ -46,11 +81,12 @@ void ABalaSelector::BeginPlay()
 
     if (Jugador)
     {
-        FInputModeGameOnly Modo;
-        Modo.SetConsumeCaptureMouseDown(false);
+        FInputModeGameAndUI Modo;
+        Modo.SetHideCursorDuringCapture(false);
+        Modo.SetLockMouseToViewportBehavior(EMouseLockMode::LockAlways);
 
         Jugador->SetInputMode(Modo);
-        Jugador->SetShowMouseCursor(false);
+        Jugador->SetShowMouseCursor(true);
     }
 }
 
@@ -95,6 +131,11 @@ void ABalaSelector::Disparar()
 
     Direccion = FVector(1, 0, 0);
 
+    if (const APlayerController* Jugador = GetWorld()->GetFirstPlayerController())
+    {
+        DireccionAlRaton(Jugador, GetActorLocation(), Direccion);
+    }
+
     SetActorHiddenInGame(false);
 }
 
@@ -106,27 +147,18 @@ void ABalaSelector::ControlarBala(float DeltaTime)
 
     if (!Jugador) return;
 
-    FVector Entrada = FVector::ZeroVector;
+    // Girar hacia el raton (si no hay puntero valido, sigue recta)
 
-    // Controles WASD
+    FVector Objetivo;
 
-    if (Jugador->IsInputKeyDown(EKeys::W))
-        Entrada.X += 1;
-
-    if (Jugador->IsInputKeyDown(EKeys::S))
-        Entrada.X -= 1;
-
-    if (Jugador->IsInputKeyDown(EKeys::A))
-        Entrada.Y -= 1;
-
-    if (Jugador->IsInputKeyDown(EKeys::D))
-        Entrada.Y += 1;
-
-    // Mantener la ultima direccion
-
-    if (!Entrada.IsNearlyZero())
+    if (DireccionAlRaton(Jugador, GetActorLocation(), Objetivo))
     {
-        Direccion = Entrada.GetSafeNormal();
+        const float Giro = FMath::FixedTurn(
+            static_cast<float>(Direccion.Rotation().Yaw),
+            static_cast<float>(Objetivo.Rotation().Yaw),
+            VelocidadGiro * DeltaTime);
+
+        Direccion = FRotator(0.0f, Giro, 0.0f).Vector();
     }
 
     // Calcular movimiento
@@ -195,6 +227,14 @@ bool ABalaSelector::ComprobarImpacto(FVector Inicio, FVector Fin)
 
             if (!Objetivo.Nivel.IsNull())
             {
+                // Devolver el raton al modo de juego normal para el nivel
+
+                if (APlayerController* Jugador = GetWorld()->GetFirstPlayerController())
+                {
+                    Jugador->SetInputMode(FInputModeGameOnly());
+                    Jugador->SetShowMouseCursor(false);
+                }
+
                 UGameplayStatics::OpenLevelBySoftObjectPtr(
                     this, Objetivo.Nivel);
             }

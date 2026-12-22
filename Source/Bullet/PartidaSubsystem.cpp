@@ -22,7 +22,7 @@ namespace
 	const TCHAR* SeccionRecords = TEXT("Bullet.Records");
 
 	// Mapa del menu principal
-	const TCHAR* RutaMenu = TEXT("/Game/Scenes/Menu");
+	constexpr const TCHAR* RutaMenu = TEXT("/Game/Arte/Enviroment/Level/MainMenu_Art");
 
 	const int32 PuntosPorEnemigo = 1000;
 	const int32 PuntosPorSegundoAhorrado = 100;

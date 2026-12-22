@@ -189,6 +189,12 @@ void AProyectil::AlImpactar(UPrimitiveComponent* HitComp, AActor* OtherActor, UP
 
 		if (bQuedanEnemigos)
 		{
+			if (IsValid(OtherActor) && !OtherActor->IsHidden())
+			{
+				OtherActor->SetActorHiddenInGame(true);
+				OtherActor->Tags.AddUnique(TEXT("OcultoPorBala"));
+			}
+
 			IniciarModoRedireccion();
 		}
 		else
@@ -259,6 +265,15 @@ void AProyectil::IniciarModoRedireccion()
 void AProyectil::ConfirmarRedireccion()
 {
 	bEnModoRedireccion = false;
+
+	for (AActor* Enemigo : EnemigosImpactados)
+	{
+		if (IsValid(Enemigo) && Enemigo->Tags.Contains(TEXT("OcultoPorBala")))
+		{
+			Enemigo->Tags.Remove(TEXT("OcultoPorBala"));
+			Enemigo->SetActorHiddenInGame(false);
+		}
+	}
 
 	UGameplayStatics::SetGlobalTimeDilation(GetWorld(), 1.0f);
 	ActivarCamaraLenta();

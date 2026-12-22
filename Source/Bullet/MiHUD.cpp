@@ -119,7 +119,7 @@ void AMiHUD::DibujarInfoPartida(UPartidaSubsystem* Partida)
 		}
 		else
 		{
-			Ayuda = TEXT("WASD: moverse por el anillo   |   Clic derecho: apuntar   |   1/2/3: tipo de bala   |   R: reiniciar   |   P: pausa");
+			Ayuda = TEXT("WASD: moverse   |   Clic derecho: apuntar   |   1/2/3: tipo de bala   |   R: reiniciar   |   P: pausa");
 		}
 	}
 
